@@ -22,6 +22,12 @@ const A = {
   balcony:   { en:"Private balcony", sq:"Ballkon privat", de:"Privater Balkon" },
   heating:   { en:"Heating", sq:"Ngrohje", de:"Heizung" },
   mountain:  { en:"Mountain view", sq:"Pamje nga malet", de:"Bergblick" },
+  smartTv:   { en:"Smart TV", sq:"Smart TV", de:"Smart-TV" },
+  ac:        { en:"Air conditioning", sq:"Klimë", de:"Klimaanlage" },
+  lift:      { en:"Lift", sq:"Ashensor", de:"Aufzug" },
+  iron:      { en:"Iron", sq:"Hekur rrobash", de:"Bügeleisen" },
+  hairdryer: { en:"Hair dryer", sq:"Tharëse flokësh", de:"Föhn" },
+  crib:      { en:"Baby cot", sq:"Krevat bebeje", de:"Babybett" },
   coAlarm:   { en:"Carbon monoxide alarm", sq:"Alarm për monoksid karboni", de:"Kohlenmonoxidmelder" },
 };
 
@@ -63,29 +69,41 @@ const PROPERTIES = [
     id: "cozy-two-bedroom",
     slug: "intercon",
     building: { floor: 12, floors: 14, lifts: 2, parking: "front", ac: "yes", cot: true },
-    whereText: { en:"Quiet residential area on the west side of Ferizaj, about a 15-minute walk (3 minutes by car) to the city centre and The Village shopping centre.", sq:"Zonë e qetë banimi në pjesën perëndimore të Ferizajt, rreth 15 minuta në këmbë (3 minuta me makinë) deri në qendër të qytetit dhe në qendrën tregtare Village.", de:"Ruhiges Wohngebiet im Westen von Ferizaj, ca. 15 Gehminuten (3 Minuten mit dem Auto) bis zum Stadtzentrum und zum Einkaufszentrum Village." },
+    whereText: { en:"Residential area on the west side of Ferizaj: about a 7-minute walk (500 m) to The Village Shopping & Fun; the city centre is about 15 minutes on foot or 3 minutes by car.", sq:"Zonë banimi në pjesën perëndimore të Ferizajt: rreth 7 minuta në këmbë (500 m) deri te The Village Shopping & Fun; qendra e qytetit rreth 15 minuta në këmbë ose 3 minuta me makinë.", de:"Wohngebiet im Westen von Ferizaj: ca. 7 Gehminuten (500 m) bis zum The Village Shopping & Fun; ins Stadtzentrum ca. 15 Minuten zu Fuß oder 3 Minuten mit dem Auto." },
     lat: 42.371465, lng: 21.139560,   // map position (from Google Maps)
     name: "Intercon",
-    subtitle: { en:"cozy 2-bedroom apartment", sq:"apartament i rehatshëm me dy dhoma gjumi", de:"gemütliche Wohnung mit zwei Schlafzimmern" },
-    guests: 5, bedrooms: 2, beds: 3, baths: 1,
+    subtitle: { en:"sunny 2-bedroom flat with city view", sq:"apartament me diell me dy dhoma gjumi dhe pamje nga qyteti", de:"sonnige Wohnung mit zwei Schlafzimmern und Stadtblick" },
+    guests: 5, bedrooms: 2, beds: 4, baths: 1,
+    minNights: 3,   // minimum stay (as on Airbnb)
     price: 40,  // € per night
     rating: 4.8, reviews: 5,
     airbnb: "https://www.airbnb.com/rooms/1677017208208577053",
     // own photos (resized copies in /photos/intercon); the numbers set the order, the first is the main photo
     photos: [6, 2, 3, 4, 5, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(n => `/photos/intercon/${String(n).padStart(2, "0")}.jpg`),
     description: {
-      en: ["A modern two-bedroom apartment in Ferizaj, about a 15-minute walk (3 minutes by car) from the city centre and The Village Shopping & Fun.",
-           "A master bedroom, a second bedroom with two single beds, a cozy living room, a fully equipped kitchen, fast Wi-Fi and a modern bathroom. Ideal for families, friends travelling together and business guests."],
-      sq: ["Apartament modern me dy dhoma gjumi në Ferizaj, rreth 15 minuta në këmbë (3 minuta me makinë) nga qendra e qytetit dhe The Village Shopping & Fun.",
-           "Një dhomë gjumi kryesore, një dhomë e dytë me dy shtretër teke, dhomë ndenjeje e rehatshme, kuzhinë plotësisht e pajisur, Wi-Fi i shpejtë dhe banjo moderne. Ideal për familje, shoqëri dhe udhëtarë biznesi."],
-      de: ["Moderne Wohnung mit zwei Schlafzimmern in Ferizaj, ca. 15 Gehminuten (3 Minuten mit dem Auto) vom Stadtzentrum und The Village Shopping & Fun entfernt.",
-           "Ein großes Schlafzimmer, ein zweites Schlafzimmer mit zwei Einzelbetten, ein gemütliches Wohnzimmer, eine voll ausgestattete Küche, schnelles WLAN und ein modernes Bad. Ideal für Familien, Freunde und Geschäftsreisende."],
+      en: ["A bright, modern two-bedroom apartment on the 12th floor with a private balcony and city view — air conditioning, heating, fast Wi-Fi and free parking. About a 7-minute walk (500 m) to The Village Shopping & Fun. Ideal for families, friends, visits home and business trips.",
+           "The living room has an L-shaped sofa bed, an armchair, a smart TV and the door to the balcony. The kitchen has a fridge-freezer, oven, hob, kettle, cookware and a round dining table for four. Bedroom 1 has a queen bed, a large wardrobe and a vanity with mirror; bedroom 2 has two single beds with bedside lamps and a wardrobe.",
+           "The bathroom has a walk-in rain shower, hair dryer and towels. On the balcony: a small table and two chairs. Also: washing machine and iron. The whole apartment and balcony are yours alone."],
+      sq: ["Apartament i ndritshëm dhe modern me dy dhoma gjumi në katin e 12-të, me ballkon privat dhe pamje nga qyteti – klimë, ngrohje, Wi-Fi i shpejtë dhe parking falas. Rreth 7 minuta në këmbë (500 m) deri te The Village Shopping & Fun. Ideal për familje, shoqëri, vizita në vendlindje dhe udhëtime pune.",
+           "Dhoma e ndenjes ka një divan-shtrat në formë L, një kolltuk, Smart TV dhe derën për në ballkon. Kuzhina ka frigorifer me ngrirës, furrë, pllakë gatimi, ibrik, enë gatimi dhe tavolinë të rrumbullakët për katër persona. Dhoma 1 ka shtrat të madh (queen), gardërobë të madhe dhe tavolinë me pasqyrë; dhoma 2 ka dy shtretër teke me llamba anash dhe gardërobë.",
+           "Banjoja ka dush me shi, tharëse flokësh dhe peshqirë. Në ballkon: një tavolinë e vogël dhe dy karrige. Gjithashtu: lavatriçe dhe hekur rrobash. I gjithë apartamenti dhe ballkoni janë vetëm për ju."],
+      de: ["Helle, moderne Wohnung mit zwei Schlafzimmern im 12. Stock mit privatem Balkon und Stadtblick – Klimaanlage, Heizung, schnelles WLAN und kostenloses Parken. Ca. 7 Gehminuten (500 m) bis zum The Village Shopping & Fun. Ideal für Familien, Freunde, Heimatbesuche und Geschäftsreisen.",
+           "Im Wohnzimmer gibt es ein L-förmiges Schlafsofa, einen Sessel, einen Smart-TV und den Zugang zum Balkon. Die Küche hat Kühl-Gefrier-Kombination, Backofen, Kochfeld, Wasserkocher, Kochgeschirr und einen runden Esstisch für vier. Schlafzimmer 1 hat ein Queen-Size-Bett, einen großen Kleiderschrank und einen Schminktisch mit Spiegel; Schlafzimmer 2 hat zwei Einzelbetten mit Nachttischlampen und einen Kleiderschrank.",
+           "Das Bad hat eine begehbare Regendusche, Föhn und Handtücher. Auf dem Balkon: ein kleiner Tisch und zwei Stühle. Außerdem: Waschmaschine und Bügeleisen. Die ganze Wohnung und der Balkon gehören Ihnen allein."],
     },
     sleeping: [
       { en:"Bedroom 1: 1 queen bed", sq:"Dhoma 1: 1 shtrat i madh (queen)", de:"Schlafzimmer 1: 1 Queen-Size-Bett" },
       { en:"Bedroom 2: 2 single beds", sq:"Dhoma 2: 2 shtretër teke", de:"Schlafzimmer 2: 2 Einzelbetten" },
+      { en:"Living room: 1 sofa bed (L-shaped)", sq:"Dhoma e ndenjes: 1 divan-shtrat (në formë L)", de:"Wohnzimmer: 1 Schlafsofa (L-förmig)" },
     ],
-    amenities: ["kitchen","wifi","work","parking","tv","washer"],
+    amenities: ["kitchen","wifi","work","parking","smartTv","ac","heating","balcony","lift","washer","iron","hairdryer","crib"],
+    // rules on top of the house rules every apartment has
+    rulesExtra: [
+      { icon:"🌙", en:"Minimum stay: 3 nights", sq:"Qëndrim minimal: 3 netë", de:"Mindestaufenthalt: 3 Nächte" },
+      { icon:"🚫", en:"No parties or events", sq:"Nuk lejohen festa apo evente", de:"Keine Partys oder Veranstaltungen" },
+      { icon:"🤫", en:"Quiet hours 23:00–07:00", sq:"Orët e qetësisë 23:00–07:00", de:"Ruhezeiten 23:00–07:00" },
+      { icon:"🏗️", en:"New buildings are going up nearby, so some daytime construction noise is possible.", sq:"Afër po ndërtohen objekte të reja, ndaj gjatë ditës mund të ketë zhurmë ndërtimi.", de:"In der Nähe wird neu gebaut, tagsüber ist daher etwas Baulärm möglich." },
+    ],
     missing: ["coAlarm"],
     scores: { clean:5.0, accuracy:4.8, checkin:4.8, comm:5.0, location:4.8, value:4.6 },
     booked: []
@@ -128,6 +146,7 @@ const PROPERTIES = [
 /* ===== Translations ===== */
 const T = {
   en: {
+    avMin:n => `Min. ${n} nights`, minNote:n => `minimum stay ${n} nights`, errMin:n => `The minimum stay for this apartment is ${n} nights.`,
     bTitle:"The building", rTitle:"House rules",
     bFloor:(f, of, y) => `${(n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th")))(f)} floor of ${of}${y ? ` · modern building from ${y}` : ""}`,
     bLifts:(n, big) => `${n} lifts${big ? ", room for prams and large suitcases" : ""}`,
@@ -171,6 +190,7 @@ const T = {
     n:{ night:["night","nights"], guest:["guest","guests"], bedroom:["bedroom","bedrooms"], bed:["bed","beds"], bath:["bath","baths"] },
   },
   sq: {
+    avMin:n => `Min. ${n} netë`, minNote:n => `qëndrim minimal ${n} netë`, errMin:n => `Qëndrimi minimal për këtë apartament është ${n} netë.`,
     bTitle:"Ndërtesa", rTitle:"Rregullat e shtëpisë",
     bFloor:(f, of, y) => `Kati ${f} nga ${of}${y ? ` · ndërtesë moderne e vitit ${y}` : ""}`,
     bLifts:(n, big) => `${n} ashensorë${big ? ", me vend për karroca fëmijësh dhe valixhe të mëdha" : ""}`,
@@ -214,6 +234,7 @@ const T = {
     n:{ night:["natë","netë"], guest:["mysafir","mysafirë"], bedroom:["dhomë gjumi","dhoma gjumi"], bed:["shtrat","shtretër"], bath:["banjo","banjo"] },
   },
   de: {
+    avMin:n => `Mind. ${n} Nächte`, minNote:n => `Mindestaufenthalt ${n} Nächte`, errMin:n => `Der Mindestaufenthalt für diese Wohnung beträgt ${n} Nächte.`,
     bTitle:"Das Gebäude", rTitle:"Hausregeln",
     bFloor:(f, of, y) => `${f}. Stock von ${of}${y ? ` · modernes Gebäude von ${y}` : ""}`,
     bLifts:(n, big) => `${n} Aufzüge${big ? ", Platz für Kinderwagen und große Koffer" : ""}`,
@@ -550,7 +571,7 @@ function make(lang) {
             b.ac ? ["❄️", b.ac === "living" ? L.bAcLiving : L.bAc] : null,
           ].filter(Boolean);
           return `<div class="block"><h2>${L.bTitle}</h2><ul class="infolist">${rows.map(([i, x]) => `<li><span aria-hidden="true">${i}</span>${x}</li>`).join("")}</ul></div>`; })() : ""}
-        <div class="block"><h2>${t("rTitle")}</h2><ul class="infolist">${T[lang].rules.map((x, i) => `<li><span aria-hidden="true">${["🔑","🕒","🚭","🐾","👶"][i]}</span>${i === 4 && p.building && p.building.cot ? T[lang].cotYes : x}</li>`).join("")}</ul></div>
+        <div class="block"><h2>${t("rTitle")}</h2><ul class="infolist">${T[lang].rules.map((x, i) => `<li><span aria-hidden="true">${["🔑","🕒","🚭","🐾","👶"][i]}</span>${i === 4 && p.building && p.building.cot ? T[lang].cotYes : x}</li>`).join("")}${(p.rulesExtra || []).map(r => `<li><span aria-hidden="true">${r.icon}</span>${tr(r)}</li>`).join("")}</ul></div>
         <div class="block"><h2>${t("payTitle")}</h2><ul class="paylist">${T[lang].payList.map(x => `<li>${x}</li>`).join("")}</ul></div>
         <div class="block" style="border:0"><h2>${t("where")}</h2><p>${p.whereText ? tr(p.whereText) : t("whereText")}</p>${MAPS_ON ? `
           <div class="aptmap" id="aptMap" role="region" aria-label="${t("where")}"></div><div class="maphint"><a href="https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}" target="_blank" rel="noopener">${t("gmaps")} ↗</a> · ${t("approxLoc")}</div>` : ""}</div>

@@ -563,7 +563,8 @@ function openDetail(id, push, pre){
   block(p.booked||[]);
   state = { p, isCar, today, bookedSet, start:null, end:null, guests:1, place:"ferizaj", month:new Date(today.getFullYear(),today.getMonth(),1), picking:"start", sent:false,
             pkg:{ on:false, car:S.CARS[0].id, place:"ferizaj", full:{} } };
-  if(pre){ state.start = pre.start; state.end = pre.end; state.guests = pre.guests; state.month = new Date(pre.start.getFullYear(), pre.start.getMonth(), 1); }
+  if(pre){ state.start = pre.start; state.end = pre.end; state.guests = pre.guests; state.month = new Date(pre.start.getFullYear(), pre.start.getMonth(), 1);
+    if(nightsBetween(pre.start, pre.end) < (p.minNights || 1)){ state.end = null; state.picking = "end"; } }
   // live availability from the server (Airbnb calendar + requests made on this site)
   fetch(`/api/availability/${p.id}`).then(r => r.ok ? r.json() : null).then(data => {
     if(!data || state.p !== p) return;
@@ -623,7 +624,7 @@ function renderCal(){
   for(let i=1;i<=days;i++){
     const d=new Date(y,m,i), k=iso(d);
     let dis = d<today || (state.picking==="start" && bookedSet.has(k));
-    if(state.picking==="end" && start) dis = d<=start || !rangeFree(start,d);
+    if(state.picking==="end" && start) dis = d<=start || !rangeFree(start,d) || nightsBetween(start,d) < (state.p.minNights || 1);
     const cls = (start&&+d===+start)||(end&&+d===+end) ? "sel" : (start&&end&&d>start&&d<end ? "in" : "");
     cells += `<button class="day ${cls}" data-d="${k}" ${dis?"disabled":""}>${i}</button>`;
   }
@@ -632,7 +633,7 @@ function renderCal(){
     <div class="cal-head"><button id="prev" ${canPrev?"":"disabled style='opacity:.3'"}>‹</button>
       <b>${monthTitle(month)}</b><button id="next">›</button></div>
     <div class="cal-grid">${cells}</div>
-    <div class="cal-note">${state.picking==="start" ? t(state.isCar ? "carPickIn" : "pickIn") : t(state.isCar ? "carPickOut" : "pickOut")} · ${t("taken")}</div>`;
+    <div class="cal-note">${state.picking==="start" ? t(state.isCar ? "carPickIn" : "pickIn") : t(state.isCar ? "carPickOut" : "pickOut")} · ${t("taken")}${state.p.minNights > 1 ? ` · ${T[lang].minNote(state.p.minNights)}` : ""}</div>`;
   $("#prev").onclick = () => { if(canPrev){ state.month=new Date(y,m-1,1); renderCal(); } };
   $("#next").onclick = () => { state.month=new Date(y,m+1,1); renderCal(); };
   $("#cal").querySelectorAll(".day:not(:disabled)").forEach(b => b.onclick = () => {
@@ -747,7 +748,7 @@ if($("#sIn")){
     await Promise.all(PROPERTIES.map(async p => {
       const data = await fetch(`/api/availability/${p.id}`).then(r => r.ok ? r.json() : { blocked: [] }).catch(() => ({ blocked: [] }));
       const free = !data.blocked.some(([s, e2]) => s < b && a < e2);
-      searchResults[p.id] = { free, fits: search.guests <= p.guests };
+      searchResults[p.id] = { free, fits: search.guests <= p.guests, longEnough: nightsBetween(search.start, search.end) >= (p.minNights || 1) };
     }));
     decorateSearch();
     $("#stays").scrollIntoView({ behavior: "smooth" });
@@ -757,19 +758,19 @@ function decorateSearch(){
   const info = $("#searchInfo"); if(!info) return;
   if(!search){ info.hidden = true; return; }
   const nights = nightsBetween(search.start, search.end);
-  const ok = PROPERTIES.filter(p => searchResults[p.id]?.free && searchResults[p.id]?.fits);
+  const ok = PROPERTIES.filter(p => searchResults[p.id]?.free && searchResults[p.id]?.fits && searchResults[p.id]?.longEnough !== false);
   info.hidden = false;
   info.innerHTML = `<span>${ok.length ? T[lang].sFree(ok.length, PROPERTIES.length, `${fmt(search.start)} → ${fmt(search.end)} · ${pl(search.guests,"guest")}`) : t("sNone")}</span><button type="button" id="sClear">${t("sClear")}</button>`;
   $("#sClear").onclick = () => { search = null; searchResults = {}; renderGrid(); };
   for(const p of PROPERTIES){
     const card = document.querySelector(`.card[data-id="${p.id}"]`), r = searchResults[p.id];
     if(!card || !r) continue;
-    const good = r.free && r.fits;
+    const good = r.free && r.fits && r.longEnough !== false;
     card.classList.toggle("unavailable", !good);
     card.querySelector(".avail")?.remove();
     const badge = document.createElement("span");
     badge.className = "avail " + (good ? "ok" : "no");
-    badge.textContent = !r.fits ? T[lang].avTooMany(p.guests) : r.free ? t("avOk") : t("avNo");
+    badge.textContent = !r.fits ? T[lang].avTooMany(p.guests) : r.longEnough === false ? T[lang].avMin(p.minNights) : r.free ? t("avOk") : t("avNo");
     card.querySelector(".body h3").before(badge);
     if(good){
       const sp = S.stayPrice(p, nights);

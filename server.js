@@ -209,6 +209,8 @@ function createRequest(body) {
   const { listing, start, end } = body;
   const bad = checkDates(listing, start, end);
   if (bad) return [400, { error: bad }];
+  const minN = SHARED.byId(listing)?.minNights || 1;
+  if (Math.round((Date.parse(end) - Date.parse(start)) / 864e5) < minN) return [400, { error: `Minimum stay is ${minN} nights` }];
   const name = clip(body.name, 100), phone = clip(body.phone, 40), email = clip(body.email, 120);
   if (!name || (!phone && !email)) return [400, { error: "Name and a phone number or email are required" }];
   if (blockedRanges(listing).some(([s, e]) => overlaps(start, end, s, e)))
