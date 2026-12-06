@@ -295,6 +295,21 @@ footer a{color:#fff}
 .pa-grid{max-width:900px;margin:24px auto 60px;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pa-grid img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#eee}
 .pa-grid img:nth-child(3n+1){grid-column:span 2}
+.pa-grid img{cursor:zoom-in}
+.viewer{position:fixed;inset:0;z-index:300;background:rgba(12,12,12,.97);display:flex;align-items:center;justify-content:center;user-select:none;touch-action:pan-y}
+.viewer[hidden]{display:none}
+.vimg{max-width:min(92vw,1600px);max-height:84vh;object-fit:contain;display:block;border-radius:4px;transition:opacity .15s}
+.vcount{position:absolute;top:18px;left:50%;transform:translateX(-50%);color:#fff;font-weight:600;font-size:15px;letter-spacing:.04em}
+.vclose{position:absolute;top:12px;left:16px;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:16px}
+.vclose:hover{background:rgba(255,255,255,.25)}
+.vnav{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#151413;font-size:30px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.vnav:hover{background:#fff}
+.vprev{left:22px}.vnext{right:22px}
+@media (max-width:860px){
+  .vimg{max-width:100vw;max-height:78vh;border-radius:0}
+  .vnav{width:40px;height:40px;font-size:24px;background:rgba(255,255,255,.75)}
+  .vprev{left:8px}.vnext{right:8px}
+}
 .leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.22)}
 .leaflet-popup-content{margin:0;width:250px!important}
 .leaflet-popup-tip-container{display:none}
@@ -381,7 +396,7 @@ footer a{color:#fff}
 <section class="intro"><div class="wrap">
   <p class="statement" data-i18n="intro">Three calm, carefully kept apartments, a short walk from the centre of Ferizaj — booked directly with your host, without platform fees.</p>
   <div class="collage">
-    <img class="big" src="/photos/intercon/06.jpg" alt="Intercon" loading="lazy">
+    <img class="big" src="/photos/intercon/20.jpg" alt="Intercon" loading="lazy">
     <img class="small" src="/photos/arch-point/03-sm.jpg" alt="Arch Point" loading="lazy">
   </div>
 </div></section>
@@ -440,6 +455,15 @@ footer a{color:#fff}
   <a id="footGuide" href="/en/things-to-do" data-i18n="navGuide">Things to do</a>
   <span>© 2026 Ferizaj Stays · Ferizaj, Kosovo</span>
 </div></footer>
+
+<!-- full-screen photo viewer -->
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photos" hidden>
+  <div class="vcount" id="vCount"></div>
+  <button class="vclose" id="vClose" type="button" aria-label="Close">✕</button>
+  <button class="vnav vprev" id="vPrev" type="button" aria-label="Previous photo">‹</button>
+  <img class="vimg" id="vImg" alt="">
+  <button class="vnav vnext" id="vNext" type="button" aria-label="Next photo">›</button>
+</div>
 
 <!-- all photos of an apartment -->
 <div class="photos-all" id="photosAll" role="dialog" aria-modal="true" aria-label="Photos">
@@ -609,7 +633,7 @@ function renderDetail(){
   $("#send").onclick = sendRequest;
   requestAnimationFrame(initAptMap);   // after the apartment view is visible, so the map knows its size
   $("#allPhotos")?.addEventListener("click", () => openPhotos(0));
-  document.querySelectorAll(".gallery img[data-photo]").forEach(img => img.onclick = () => openPhotos(+img.dataset.photo));
+  document.querySelectorAll(".gallery img[data-photo]").forEach(img => img.onclick = () => openViewer(state.p.photos, +img.dataset.photo, state.p.name));
 }
 
 function rangeFree(a,b){ for(let d=new Date(a); d<b; d.setDate(d.getDate()+1)) if(state.bookedSet.has(iso(d))) return false; return true; }
@@ -803,17 +827,60 @@ function markFullCars(){
   renderSummary();
 }
 
+/* ===== Full-screen photo viewer ===== */
+let vList = [], vIdx = 0, vName = "";
+function openViewer(list, i, name){
+  vList = list; vIdx = i; vName = name || "";
+  $("#viewer").hidden = false;
+  showViewer();
+  $("#vNext").focus();
+}
+function showViewer(){
+  const img = $("#vImg");
+  img.style.opacity = .3;
+  img.onload = () => img.style.opacity = 1;
+  img.src = vList[vIdx];
+  img.alt = `${vName} – ${t("photo")} ${vIdx + 1}`;
+  $("#vCount").textContent = `${vIdx + 1} / ${vList.length}`;
+  // load the neighbours early so the next tap is instant
+  [1, -1].forEach(d => { const n = new Image(); n.src = vList[(vIdx + d + vList.length) % vList.length]; });
+}
+function stepViewer(d){ vIdx = (vIdx + d + vList.length) % vList.length; showViewer(); }
+function closeViewer(){ $("#viewer").hidden = true; $("#vImg").removeAttribute("src"); }
+$("#vPrev").onclick = e => { e.stopPropagation(); stepViewer(-1); };
+$("#vNext").onclick = e => { e.stopPropagation(); stepViewer(1); };
+$("#vClose").onclick = e => { e.stopPropagation(); closeViewer(); };
+$("#vImg").onclick = e => { e.stopPropagation(); stepViewer(1); };
+$("#viewer").onclick = closeViewer;   // a click outside the photo closes it
+// swipe on phones
+let vTouchX = null;
+$("#viewer").addEventListener("touchstart", e => { vTouchX = e.touches[0].clientX; }, { passive: true });
+$("#viewer").addEventListener("touchend", e => {
+  if(vTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - vTouchX; vTouchX = null;
+  if(Math.abs(dx) > 40) stepViewer(dx < 0 ? 1 : -1);
+});
+
 /* ===== All photos ===== */
 function openPhotos(start){
   const p = state.p;
   $("#paTitle").textContent = p.name;
   $("#paGrid").innerHTML = p.photos.map((u,i) => `<img src="${u}" alt="${esc(p.name)} – ${t("photo")} ${i+1}" loading="lazy" id="pa${i}">`).join("");
   $("#photosAll").classList.add("open");
+  $("#paGrid").querySelectorAll("img").forEach((img, i) => img.onclick = () => openViewer(p.photos, i, p.name));
   requestAnimationFrame(() => document.getElementById("pa" + start)?.scrollIntoView({ block: "center" }));
 }
 function closePhotos(){ $("#photosAll").classList.remove("open"); }
 $("#paClose").onclick = closePhotos;
-addEventListener("keydown", e => { if(e.key === "Escape") closePhotos(); });
+addEventListener("keydown", e => {
+  if(!$("#viewer").hidden){
+    if(e.key === "ArrowRight") stepViewer(1);
+    else if(e.key === "ArrowLeft") stepViewer(-1);
+    else if(e.key === "Escape") closeViewer();
+    return;
+  }
+  if(e.key === "Escape") closePhotos();
+});
 
 /* ===== Maps (OpenStreetMap via Leaflet) ===== */
 const TILES = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
