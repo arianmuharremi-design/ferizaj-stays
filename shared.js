@@ -79,7 +79,7 @@ const PROPERTIES = [
     rating: 4.8, reviews: 5,
     airbnb: "https://www.airbnb.com/rooms/1677017208208577053",
     // own photos (resized copies in /photos/intercon); the numbers set the order, the first is the main photo
-    photos: [6, 2, 3, 4, 5, 1, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(n => `/photos/intercon/${String(n).padStart(2, "0")}.jpg`),
+    photos: [6, 2, 3, 4, 5, 1, 20, 7, 8, 21, 22, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19].map(n => `/photos/intercon/${String(n).padStart(2, "0")}.jpg`),
     description: {
       en: ["A bright, modern two-bedroom apartment on the 12th floor with a private balcony and city view — air conditioning, heating, fast Wi-Fi and free parking. About a 7-minute walk (500 m) to The Village Shopping & Fun. Ideal for families, friends, visits home and business trips.",
            "The living room has an L-shaped sofa bed, an armchair, a smart TV and the door to the balcony. The kitchen has a fridge-freezer, oven, hob, kettle, cookware and a round dining table for four. Bedroom 1 has a queen bed, a large wardrobe and a vanity with mirror; bedroom 2 has two single beds with bedside lamps and a wardrobe.",
