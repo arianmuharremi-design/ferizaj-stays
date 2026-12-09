@@ -296,6 +296,22 @@ footer a{color:#fff}
 .pa-grid img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:#eee}
 .pa-grid img:nth-child(3n+1){grid-column:span 2}
 .pa-grid img{cursor:zoom-in}
+.pa-rooms{max-width:900px;margin:20px auto 0;padding:0 16px;display:flex;gap:12px;overflow-x:auto;scrollbar-width:thin}
+.pa-rooms button{flex:0 0 auto;width:112px;border:0;background:none;padding:0;text-align:left;font-size:13px;font-weight:600;color:var(--ink)}
+.pa-rooms img{width:112px;height:76px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px;background:#eee}
+.pa-room{max-width:900px;margin:34px auto 0;padding:0 16px;display:grid;grid-template-columns:240px 1fr;gap:24px;scroll-margin-top:76px}
+.pa-room h3{font-size:22px;margin:0 0 10px}
+.pa-room ul{list-style:none;margin:0;padding:0;color:var(--muted);font-size:15px;line-height:1.9}
+.pa-room .pa-grid{margin:0;padding:0;max-width:none}
+.pa-room:last-child{margin-bottom:60px}
+@media (max-width:860px){.pa-room{grid-template-columns:1fr;gap:10px}}
+.tour{margin-top:34px}
+.tour-row{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.tour-card{flex:0 0 190px;scroll-snap-align:start;border:0;background:none;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.tour-card img{width:190px;height:130px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px;background:#eee;transition:transform .2s}
+.tour-card:hover img{transform:scale(1.03)}
+.tour-card b{display:block;font-size:15px}
+.tour-card span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
 .viewer{position:fixed;inset:0;z-index:300;background:rgba(12,12,12,.97);display:flex;align-items:center;justify-content:center;user-select:none;touch-action:pan-y}
 .viewer[hidden]{display:none}
 .vimg{max-width:min(92vw,1600px);max-height:84vh;object-fit:contain;display:block;border-radius:4px;transition:opacity .15s}
@@ -397,7 +413,7 @@ footer a{color:#fff}
   <p class="statement" data-i18n="intro">Three calm, carefully kept apartments, a short walk from the centre of Ferizaj — booked directly with your host, without platform fees.</p>
   <div class="collage">
     <img class="big" src="/photos/intercon/20.jpg" alt="Intercon" loading="lazy">
-    <img class="small" src="/photos/arch-point/03-sm.jpg" alt="Arch Point" loading="lazy">
+    <img class="small" src="/photos/arch-point/07-sm.jpg" alt="Arch Point" loading="lazy">
   </div>
 </div></section>
 
@@ -468,7 +484,8 @@ footer a{color:#fff}
 <!-- all photos of an apartment -->
 <div class="photos-all" id="photosAll" role="dialog" aria-modal="true" aria-label="Photos">
   <div class="pa-top"><button class="pa-close" id="paClose" type="button">✕ <span data-i18n="close">Close</span></button><b id="paTitle"></b></div>
-  <div class="pa-grid" id="paGrid"></div>
+  <div class="pa-rooms" id="paRooms"></div>
+  <div id="paGrid"></div>
 </div>
 
 <!-- apartment page -->
@@ -633,6 +650,7 @@ function renderDetail(){
   $("#send").onclick = sendRequest;
   requestAnimationFrame(initAptMap);   // after the apartment view is visible, so the map knows its size
   $("#allPhotos")?.addEventListener("click", () => openPhotos(0));
+  document.querySelectorAll(".tour-card[data-room]").forEach(b => b.onclick = () => openPhotos({ room: +b.dataset.room }));
   document.querySelectorAll(".gallery img[data-photo]").forEach(img => img.onclick = () => openViewer(state.p.photos, +img.dataset.photo, state.p.name));
 }
 
@@ -862,13 +880,31 @@ $("#viewer").addEventListener("touchend", e => {
 });
 
 /* ===== All photos ===== */
+// start: index of a photo in p.photos, or { room: n } to jump to a room
 function openPhotos(start){
   const p = state.p;
   $("#paTitle").textContent = p.name;
-  $("#paGrid").innerHTML = p.photos.map((u,i) => `<img src="${u}" alt="${esc(p.name)} – ${t("photo")} ${i+1}" loading="lazy" id="pa${i}">`).join("");
+  const img = u => `<img src="${u}" alt="${esc(p.name)} – ${t("photo")} ${p.photos.indexOf(u)+1}" loading="lazy" id="pa${p.photos.indexOf(u)}" data-i="${p.photos.indexOf(u)}">`;
+  if(p.rooms){
+    // Airbnb-style: room thumbnails on top, then each room with its details and photos
+    $("#paRooms").innerHTML = p.rooms.map((r, i) => `<button type="button" data-go="${i}"><img src="${S.small(r.photos[0])}" alt="">${esc(H.room(r.name))}</button>`).join("");
+    $("#paGrid").innerHTML = p.rooms.map((r, i) => `
+      <section class="pa-room" id="room${i}">
+        <div><h3>${esc(H.room(r.name))}</h3>${r.items.length ? `<ul>${r.items.map(x => `<li>${esc(H.room(x))}</li>`).join("")}</ul>` : ""}</div>
+        <div class="pa-grid">${r.photos.map(img).join("")}</div>
+      </section>`).join("");
+    $("#paRooms").querySelectorAll("[data-go]").forEach(b => b.onclick = () => document.getElementById("room" + b.dataset.go).scrollIntoView({ behavior: "smooth" }));
+  } else {
+    $("#paRooms").innerHTML = "";
+    $("#paGrid").innerHTML = `<div class="pa-grid">${p.photos.map(img).join("")}</div>`;
+  }
   $("#photosAll").classList.add("open");
-  $("#paGrid").querySelectorAll("img").forEach((img, i) => img.onclick = () => openViewer(p.photos, i, p.name));
-  requestAnimationFrame(() => document.getElementById("pa" + start)?.scrollIntoView({ block: "center" }));
+  $("#paGrid").querySelectorAll("img[data-i]").forEach(el => el.onclick = () => openViewer(p.photos, +el.dataset.i, p.name));
+  requestAnimationFrame(() => {
+    if(start && typeof start === "object") document.getElementById("room" + start.room)?.scrollIntoView();
+    else if(start) document.getElementById("pa" + start)?.scrollIntoView({ block: "center" });
+    else $("#photosAll").scrollTop = 0;
+  });
 }
 function closePhotos(){ $("#photosAll").classList.remove("open"); }
 $("#paClose").onclick = closePhotos;

@@ -31,6 +31,50 @@ const A = {
   coAlarm:   { en:"Carbon monoxide alarm", sq:"Alarm për monoksid karboni", de:"Kohlenmonoxidmelder" },
 };
 
+/* Photo tour: rooms and their details, as on the Airbnb listings */
+const ROOM_T = {
+  "Living room":       { sq:"Dhoma e ndenjes", de:"Wohnzimmer" },
+  "Full kitchen":      { sq:"Kuzhinë e plotë", de:"Voll ausgestattete Küche" },
+  "Dining area":       { sq:"Hapësira e ngrënies", de:"Essbereich" },
+  "Bedroom":           { sq:"Dhoma e gjumit", de:"Schlafzimmer" },
+  "Bedroom 1":         { sq:"Dhoma e gjumit 1", de:"Schlafzimmer 1" },
+  "Bedroom 2":         { sq:"Dhoma e gjumit 2", de:"Schlafzimmer 2" },
+  "Full bathroom":     { sq:"Banjo e plotë", de:"Badezimmer" },
+  "Workspace":         { sq:"Hapësirë pune", de:"Arbeitsplatz" },
+  "Patio":             { sq:"Tarracë", de:"Terrasse" },
+  "Backyard":          { sq:"Oborr", de:"Garten" },
+  "Balcony":           { sq:"Ballkon", de:"Balkon" },
+  "Exterior":          { sq:"Pamja e jashtme", de:"Außenansicht" },
+  "Additional photos": { sq:"Foto të tjera", de:"Weitere Fotos" },
+  // room details
+  "Double bed":        { sq:"Shtrat dopio", de:"Doppelbett" },
+  "Queen bed":         { sq:"Shtrat i madh (queen)", de:"Queen-Size-Bett" },
+  "Sofa bed":          { sq:"Divan-shtrat", de:"Schlafsofa" },
+  "2 single beds":     { sq:"2 shtretër teke", de:"2 Einzelbetten" },
+  "Bed linens":        { sq:"Çarçafë", de:"Bettwäsche" },
+  "Clothing storage":  { sq:"Hapësirë për rroba", de:"Kleiderschrank" },
+  "Hangers":           { sq:"Varëse", de:"Kleiderbügel" },
+  "Heating":           { sq:"Ngrohje", de:"Heizung" },
+  "Iron":              { sq:"Hekur rrobash", de:"Bügeleisen" },
+  "Cooking basics":    { sq:"Bazat e gatimit", de:"Grundausstattung zum Kochen" },
+  "Dishes and silverware": { sq:"Pjata dhe takëm", de:"Geschirr und Besteck" },
+  "Dishwasher":        { sq:"Pjatalarëse", de:"Geschirrspüler" },
+  "Freezer":           { sq:"Ngrirës", de:"Gefrierfach" },
+  "Hot water kettle":  { sq:"Ketël uji", de:"Wasserkocher" },
+  "Refrigerator":      { sq:"Frigorifer", de:"Kühlschrank" },
+  "Stove":             { sq:"Sobë gatimi", de:"Herd" },
+  "Bidet":             { sq:"Bide", de:"Bidet" },
+  "Hair dryer":        { sq:"Tharëse flokësh", de:"Haartrockner" },
+  "Hot water":         { sq:"Ujë i ngrohtë", de:"Warmwasser" },
+};
+// tour(slug, cover, [[room, [details], [photo numbers]], ...]) -> { photos, rooms }
+// photos: the cover photo first, then room by room; rooms keep Airbnb's order
+const photoUrl = (slug, n) => `/photos/${slug}/${String(n).padStart(2, "0")}.jpg`;
+const tour = (slug, cover, rooms) => ({
+  photos: [cover, ...rooms.flatMap(r => r[2]).filter(n => n !== cover)].map(n => photoUrl(slug, n)),
+  rooms: rooms.map(([name, items, nums]) => ({ name, items, photos: nums.map(n => photoUrl(slug, n)) })),
+});
+
 const localPhotos = (slug, n) => Array.from({ length: n }, (_, i) => `/photos/${slug}/${String(i + 1).padStart(2, "0")}.jpg`);
 // small (800px) copy of our own photos; Airbnb-hosted photos have no small copy
 const small = u => u.startsWith("/photos/") ? u.replace(/.jpg$/, "-sm.jpg") : u;
@@ -47,7 +91,16 @@ const PROPERTIES = [
     price: 35,  // € per night
     rating: 4.88, reviews: 78, guestFavorite: true,
     airbnb: "https://www.airbnb.com/rooms/555045357724911595",
-    photos: localPhotos("arch-point", 18),   // own photos (resized copies in /photos/arch-point)
+    // same photos as on Airbnb, room by room (resized copies in /photos/arch-point); 1 = main photo
+    ...tour("arch-point", 1, [
+      ["Living room", [], [19, 7, 18, 1, 20, 21, 4]],
+      ["Full kitchen", [], [22, 9, 2]],
+      ["Dining area", [], [8, 6]],
+      ["Bedroom", ["Double bed", "Sofa bed"], [12, 23, 11]],
+      ["Full bathroom", [], [24, 15, 25]],
+      ["Workspace", [], [26]],
+      ["Patio", [], [5]],
+    ]),
     description: {
       en: ["A recently renovated one-bedroom apartment right in the city centre, just a few minutes' walk from the city square and the Village shopping centre, on a quiet street.",
            "A spacious living room opens onto a fully equipped modern kitchen, with a dining and work area. The bedroom has a large double bed, the living room a sofa bed, and the bathroom a walk-in shower. Heating and fast Wi-Fi throughout."],
@@ -78,8 +131,17 @@ const PROPERTIES = [
     price: 40,  // € per night
     rating: 4.8, reviews: 5,
     airbnb: "https://www.airbnb.com/rooms/1677017208208577053",
-    // own photos (resized copies in /photos/intercon); the numbers set the order, the first is the main photo
-    photos: [20, 1, 22, 21, 8, 12, 15, 23, 24, 10, 31, 25, 3, 26, 4, 27, 30, 13, 14, 28, 29, 19, 5].map(n => `/photos/intercon/${String(n).padStart(2, "0")}.jpg`),
+    // same photos as on Airbnb, room by room (resized copies in /photos/intercon); 20 = main photo
+    ...tour("intercon", 20, [
+      ["Living room", ["Sofa bed"], [20, 23, 8, 21, 22, 24, 1]],
+      ["Dining area", [], [25, 10, 31]],
+      ["Bedroom 1", ["Queen bed"], [12, 26, 13, 3]],
+      ["Bedroom 2", ["2 single beds", "Bed linens", "Clothing storage", "Hangers", "Heating", "Iron"], [15, 27, 4, 14]],
+      ["Full bathroom", [], [28, 29]],
+      ["Balcony", [], [5]],
+      ["Exterior", [], [19]],
+      ["Additional photos", [], [30]],
+    ]),
     description: {
       en: ["A bright, modern two-bedroom apartment on the 12th floor with a private balcony and city view — air conditioning, heating, fast Wi-Fi and free parking. About a 7-minute walk (500 m) to The Village Shopping & Fun. Ideal for families, friends, visits home and business trips.",
            "The living room has an L-shaped sofa bed, an armchair, a smart TV and the door to the balcony. The kitchen has a fridge-freezer, oven, hob, kettle, cookware and a round dining table for four. Bedroom 1 has a queen bed, a large wardrobe and a vanity with mirror; bedroom 2 has two single beds with bedside lamps and a wardrobe.",
@@ -120,11 +182,16 @@ const PROPERTIES = [
     price: 36,  // € per night
     rating: 4.84, reviews: 25,
     airbnb: "https://www.airbnb.com/rooms/955832812626776693",
-    photos: [
-      "0785d269-3212-413b-ac20-fb6e6fa7121d","7ab3647e-80ad-40bc-96eb-91b0d6be149d",
-      "6fe9747f-ef61-436e-a868-622674e455b5","26e5a9cd-2dd6-4864-ba97-7719414990d1",
-      "ae6912a9-777a-454b-b5bb-58f7b7250936"
-    ].map(id => `https://a0.muscache.com/im/pictures/miso/Hosting-955832812626776693/original/${id}.jpeg?im_w=1200`),
+    // same photos as on Airbnb, room by room (resized copies in /photos/dream-palace); 6 = main photo
+    ...tour("dream-palace", 6, [
+      ["Living room", ["Queen bed", "Sofa bed"], [1, 2, 3, 4, 5, 6, 7, 8, 9]],
+      ["Full kitchen", ["Cooking basics", "Dishes and silverware", "Dishwasher", "Freezer", "Hot water kettle", "Refrigerator", "Stove"], [10]],
+      ["Bedroom", [], [11, 12, 13, 14]],
+      ["Full bathroom", ["Bidet", "Hair dryer", "Heating", "Hot water"], [15]],
+      ["Backyard", [], [16, 17]],
+      ["Balcony", [], [18, 19]],
+      ["Exterior", [], [20]],
+    ]),
     description: {
       en: ["A contemporary apartment for solo travellers, couples or a small family who want to explore Ferizaj like locals — about a 15-minute walk (3 minutes by car) to the centre.",
            "Open-plan living, dining and kitchen with a dishwasher and oven, a sofa and flat-screen TV, and a private balcony with mountain views. No smoking inside (ashtray provided on the balcony)."],
@@ -156,7 +223,7 @@ const T = {
     tag:(f, garage) => `${(n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th")))(f)} floor · lift · ${garage ? "free garage parking" : "free parking"}`,
     navGuide:"Things to do", guideTeaser:"Things to do in Ferizaj & around", guideTeaserText:"Mosque and church side by side, the Kaçanik Gorge, Brezovica, Prizren and more — our tips for your stay.", guideBtn:"See our tips", mapBtn:"Map", backHome:"← Apartments", guideCta:"Find your apartment",
     payTitle:"Payment & cancellation", payList:["No payment when you send a request.", "After we confirm, you pay a 30% deposit by bank transfer or Western Union — we send the details on WhatsApp.", "The rest (70%) is paid on arrival, in cash or by transfer.", "Cancellation (firm): full refund of the deposit up to 30 days before check-in, 50% between 30 and 7 days before, no refund in the last 7 days."],
-    allPhotos:"Show all photos", close:"Close",
+    allPhotos:"Show all photos", close:"Close", photoTour:"Photo tour", photosN:"photos",
     mapTitle:"Where the apartments are", approxLoc:"Check-in details are sent after booking.", gmaps:"Open in Google Maps", mapLink:"View apartment",
     intro:"Three calm, carefully kept apartments close to the centre of Ferizaj — booked directly with your host, without platform fees.", seeApts:"See the apartments", viewApt:"View & book", ctaBtn:"Book your stay", where2:"Ferizaj · Kosovo",
     pageTitle: "Ferizaj Stays · Apartments in Ferizaj, Kosovo",
@@ -200,7 +267,7 @@ const T = {
     tag:(f, garage) => `Kati ${f} · ashensor · ${garage ? "parking falas në garazh" : "parking falas"}`,
     navGuide:"Çfarë të bëni", guideTeaser:"Çfarë të bëni në Ferizaj dhe rrethinë", guideTeaserText:"Xhamia dhe kisha krah për krah, Gryka e Kaçanikut, Brezovica, Prizreni e më shumë – këshillat tona për qëndrimin tuaj.", guideBtn:"Shikoni këshillat", mapBtn:"Harta", backHome:"← Apartamentet", guideCta:"Gjeni apartamentin tuaj",
     payTitle:"Pagesa & anulimi", payList:["Asnjë pagesë kur dërgoni kërkesën.", "Pas konfirmimit paguani 30% kapar me transfer bankar ose Western Union – detajet jua dërgojmë në WhatsApp.", "Pjesa tjetër (70%) paguhet në mbërritje, me para në dorë ose me transfer.", "Anulimi: kapari kthehet plotësisht deri 30 ditë para hyrjes, 50% nga 30 deri 7 ditë para, pa kthim në 7 ditët e fundit."],
-    allPhotos:"Shiko të gjitha fotot", close:"Mbyll",
+    allPhotos:"Shiko të gjitha fotot", close:"Mbyll", photoTour:"Turi i fotove", photosN:"foto",
     mapTitle:"Ku ndodhen apartamentet", approxLoc:"Detajet e hyrjes ju dërgohen pas rezervimit.", gmaps:"Hape në Google Maps", mapLink:"Shiko apartamentin",
     intro:"Tri apartamente të qeta dhe të mirëmbajtura me kujdes, afër qendrës së Ferizajt – të rezervuara direkt te mikpritësi, pa tarifa platformash.", seeApts:"Shikoni apartamentet", viewApt:"Shiko & rezervo", ctaBtn:"Rezervoni qëndrimin", where2:"Ferizaj · Kosovë",
     pageTitle: "Ferizaj Stays · Apartamente me qira ditore në Ferizaj",
@@ -244,7 +311,7 @@ const T = {
     tag:(f, garage) => `${f}. Stock · Aufzug · ${garage ? "kostenlose Tiefgarage" : "kostenloser Parkplatz"}`,
     navGuide:"Ausflugstipps", guideTeaser:"Ausflugstipps: Ferizaj & Umgebung", guideTeaserText:"Moschee und Kirche Seite an Seite, die Kaçanik-Schlucht, Brezovica, Prizren und mehr – unsere Tipps für Ihren Aufenthalt.", guideBtn:"Zu den Tipps", mapBtn:"Karte", backHome:"← Wohnungen", guideCta:"Wohnung finden",
     payTitle:"Zahlung & Stornierung", payList:["Bei der Anfrage zahlen Sie nichts.", "Nach unserer Bestätigung zahlen Sie 30 % an – per Banküberweisung oder Western Union. Die Daten schicken wir Ihnen per WhatsApp.", "Der Rest (70 %) wird bei Ankunft bezahlt, bar oder per Überweisung.", "Stornierung: volle Rückerstattung der Anzahlung bis 30 Tage vor Anreise, 50 % zwischen 30 und 7 Tagen vorher, danach keine Rückerstattung."],
-    allPhotos:"Alle Fotos anzeigen", close:"Schließen",
+    allPhotos:"Alle Fotos anzeigen", close:"Schließen", photoTour:"Fototour", photosN:"Fotos",
     mapTitle:"Wo die Wohnungen liegen", approxLoc:"Die Check-in-Infos erhalten Sie nach der Buchung.", gmaps:"In Google Maps öffnen", mapLink:"Wohnung ansehen",
     intro:"Drei ruhige, liebevoll gepflegte Wohnungen nahe dem Zentrum von Ferizaj – direkt beim Gastgeber gebucht, ohne Plattformgebühren.", seeApts:"Wohnungen ansehen", viewApt:"Ansehen & buchen", ctaBtn:"Aufenthalt buchen", where2:"Ferizaj · Kosovo",
     pageTitle: "Ferizaj Stays · Ferienwohnungen in Ferizaj, Kosovo",
@@ -521,6 +588,18 @@ const byId = id => ITEMS.find(p => p.id === id);
 function make(lang) {
   const t = k => T[lang][k] ?? T.en[k];
   const tr = o => typeof o === "string" ? o : (o[lang] ?? o.en);
+  const room = name => (ROOM_T[name] && ROOM_T[name][lang]) || name;
+  // "Photo tour" on the apartment page: one card per room (its first photo, name, details)
+  const tourHTML = p => !p.rooms ? "" : `
+    <section class="sec tour"><h2>${t("photoTour")}</h2>
+      <div class="tour-row">${p.rooms.map((r, i) => `
+        <button class="tour-card" type="button" data-room="${i}">
+          <img src="${small(r.photos[0])}" alt="${esc(room(r.name))}" loading="lazy">
+          <b>${esc(room(r.name))}</b>
+          <span>${r.items.length ? esc(r.items.map(room).join(" · ")) : `${r.photos.length} ${t("photosN")}`}</span>
+        </button>`).join("")}
+      </div>
+    </section>`;
   // decimal comma for sq/de without relying on the device having locale data
   const num = (v, min = 1, max = 2) => {
     const s = (Math.round(v * 10 ** max) / 10 ** max).toFixed(max).replace(/0+$/, "");
@@ -551,6 +630,7 @@ function make(lang) {
     <div class="meta">★ ${num(p.rating)} · ${p.reviews} ${t("reviews")}${p.guestFavorite ? " · " + t("guestFav") : ""} · Ferizaj, Kosovo</div>
     <div class="gallery">${p.photos.slice(0,5).map((u,i) => `<img src="${i ? small(u) : u}" alt="${esc(p.name)} – ${t("photo")} ${i+1}" ${i ? 'loading="lazy"' : ""} data-photo="${i}">`).join("")}
       ${p.photos.length > 5 ? `<button class="allbtn" id="allPhotos" type="button">▦ ${t("allPhotos")} (${p.photos.length})</button>` : ""}</div>
+    ${tourHTML(p)}
     <div class="layout">
       <div>
         <h2 style="font-size:22px">${t("type")} · ${t("hostedBy")}</h2>
@@ -696,10 +776,10 @@ function make(lang) {
       </aside>
     </div>`;
 
-  return { lang, t, tr, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
+  return { lang, t, tr, room, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
 }
 
-const SHARED = { stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
+const SHARED = { ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
 if (typeof module !== "undefined" && module.exports) module.exports = SHARED;
 else root.SHARED = SHARED;
 
