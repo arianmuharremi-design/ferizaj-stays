@@ -226,6 +226,12 @@ const T = {
     allPhotos:"Show all photos", close:"Close", photoTour:"Photo tour", photosN:"photos",
     mapTitle:"Where the apartments are", approxLoc:"Check-in details are sent after booking.", gmaps:"Open in Google Maps", mapLink:"View apartment",
     intro:"Three calm, carefully kept apartments close to the centre of Ferizaj — booked directly with your host, without platform fees.", seeApts:"See the apartments", viewApt:"View & book", ctaBtn:"Book your stay", where2:"Ferizaj · Kosovo",
+    whyTitle:"Why book direct", why1t:"No booking fees", why1:"You pay the nightly price — Airbnb adds up to ~20% on top.",
+    why2t:"Superhost, 4.87 ★", why2:"Five years of hosting and more than 100 happy guests.",
+    why3t:"Reply within the hour", why3:"Write to us on WhatsApp in English, German or Albanian.",
+    why4t:"Car on request", why4:"Golf or family van, with pick-up at Prishtina Airport.",
+    ctaTitle:"Your stay in Ferizaj starts here", ctaText:"Pick your dates, send a request — Arian confirms within the hour.",
+    footAbout:"Three apartments in Ferizaj, Kosovo — booked directly with your host.", footStay:"Stay", footHelp:"Contact",
     pageTitle: "Ferizaj Stays · Apartments in Ferizaj, Kosovo",
     metaDesc: "Book apartments in the heart of Ferizaj, Kosovo directly with a Superhost. No platform fees, reply within an hour.",
     aptTitle: (name, sub) => `${name} – ${sub} | Ferizaj Stays`,
@@ -270,6 +276,12 @@ const T = {
     allPhotos:"Shiko të gjitha fotot", close:"Mbyll", photoTour:"Turi i fotove", photosN:"foto",
     mapTitle:"Ku ndodhen apartamentet", approxLoc:"Detajet e hyrjes ju dërgohen pas rezervimit.", gmaps:"Hape në Google Maps", mapLink:"Shiko apartamentin",
     intro:"Tri apartamente të qeta dhe të mirëmbajtura me kujdes, afër qendrës së Ferizajt – të rezervuara direkt te mikpritësi, pa tarifa platformash.", seeApts:"Shikoni apartamentet", viewApt:"Shiko & rezervo", ctaBtn:"Rezervoni qëndrimin", where2:"Ferizaj · Kosovë",
+    whyTitle:"Pse të rezervoni direkt", why1t:"Pa tarifa rezervimi", why1:"Paguani vetëm çmimin për natë – Airbnb shton deri në ~20%.",
+    why2t:"Superhost, 4.87 ★", why2:"Pesë vjet mikpritje dhe mbi 100 mysafirë të kënaqur.",
+    why3t:"Përgjigje brenda orës", why3:"Na shkruani në WhatsApp në shqip, gjermanisht ose anglisht.",
+    why4t:"Makinë sipas kërkesës", why4:"Golf ose furgon familjar, me marrje në aeroportin e Prishtinës.",
+    ctaTitle:"Qëndrimi juaj në Ferizaj fillon këtu", ctaText:"Zgjidhni datat, dërgoni kërkesën – Ariani konfirmon brenda orës.",
+    footAbout:"Tri apartamente në Ferizaj, Kosovë – të rezervuara direkt te mikpritësi.", footStay:"Qëndrimi", footHelp:"Kontakti",
     pageTitle: "Ferizaj Stays · Apartamente me qira ditore në Ferizaj",
     metaDesc: "Rezervoni apartamente në qendër të Ferizajt direkt te Superhost-i. Pa tarifa platformash, përgjigje brenda një ore.",
     aptTitle: (name, sub) => `${name} – ${sub} | Ferizaj Stays`,
@@ -314,6 +326,12 @@ const T = {
     allPhotos:"Alle Fotos anzeigen", close:"Schließen", photoTour:"Fototour", photosN:"Fotos",
     mapTitle:"Wo die Wohnungen liegen", approxLoc:"Die Check-in-Infos erhalten Sie nach der Buchung.", gmaps:"In Google Maps öffnen", mapLink:"Wohnung ansehen",
     intro:"Drei ruhige, liebevoll gepflegte Wohnungen nahe dem Zentrum von Ferizaj – direkt beim Gastgeber gebucht, ohne Plattformgebühren.", seeApts:"Wohnungen ansehen", viewApt:"Ansehen & buchen", ctaBtn:"Aufenthalt buchen", where2:"Ferizaj · Kosovo",
+    whyTitle:"Warum direkt buchen", why1t:"Keine Buchungsgebühren", why1:"Sie zahlen nur den Übernachtungspreis – Airbnb schlägt bis zu ~20 % auf.",
+    why2t:"Superhost, 4,87 ★", why2:"Fünf Jahre Gastgeber und über 100 zufriedene Gäste.",
+    why3t:"Antwort innerhalb einer Stunde", why3:"Schreiben Sie uns auf WhatsApp – auf Deutsch, Englisch oder Albanisch.",
+    why4t:"Auto auf Wunsch", why4:"Golf oder Familienvan, Abholung am Flughafen Prishtina.",
+    ctaTitle:"Ihr Aufenthalt in Ferizaj beginnt hier", ctaText:"Daten wählen, Anfrage senden – Arian bestätigt innerhalb einer Stunde.",
+    footAbout:"Drei Wohnungen in Ferizaj, Kosovo – direkt beim Gastgeber gebucht.", footStay:"Aufenthalt", footHelp:"Kontakt",
     pageTitle: "Ferizaj Stays · Ferienwohnungen in Ferizaj, Kosovo",
     metaDesc: "Ferienwohnungen im Zentrum von Ferizaj direkt beim Superhost buchen. Keine Plattformgebühren, Antwort innerhalb einer Stunde.",
     aptTitle: (name, sub) => `${name} – Ferienwohnung in Ferizaj: ${sub} | Ferizaj Stays`,
@@ -613,10 +631,14 @@ function make(lang) {
 
   const cardHTML = p => `
     <a class="card" href="${url(p)}" data-id="${p.id}">
-      <img class="img" src="${small(p.photos[0])}" srcset="${small(p.photos[0])} 800w, ${p.photos[0]} 1600w" sizes="(max-width:860px) 100vw, 600px" alt="${esc(title(p))}" loading="lazy" width="1600" height="1067">
+      <div class="imgwrap">
+        <img class="img" src="${small(p.photos[0])}" srcset="${small(p.photos[0])} 800w, ${p.photos[0]} 1600w" sizes="(max-width:860px) 100vw, 400px" alt="${esc(title(p))}" loading="lazy" width="1600" height="1067">
+        ${p.guestFavorite ? `<span class="chip fav">${t("guestFav")}</span>` : ""}
+        <span class="chip rate">★ ${num(p.rating)}</span>
+      </div>
       <div class="body">
         <div class="eyebrow">${facts(p)}</div>
-        <h3>${esc(p.name)} <span>— ${esc(tr(p.subtitle))}</span></h3>
+        <h3>${esc(p.name)} <span>${esc(tr(p.subtitle))}</span></h3>
         ${p.building ? `<div class="btag">${T[lang].tag(p.building.floor, p.building.parking === "garage")}</div>` : ""}
         <div class="row">
           <span class="price"><b>€${p.price}</b> ${t("perNight")} · ★ ${num(p.rating)} (${p.reviews})<em class="savetag">${t("cardSave")}</em></span>

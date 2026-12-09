@@ -372,6 +372,105 @@ footer a{color:#fff}
   .gallery img:first-child{grid-column:span 2;grid-row:auto}
   .gallery img:nth-child(n+4){display:none}
 }
+
+/* ===== Visual refresh ===== */
+:root{--soft:#f7f2ec;--line:#ebe4da;--accent:#b4532a;--sand:#efe6da;--radius:14px}
+body{background:#fffdfa}
+.hero:after{background:linear-gradient(180deg,rgba(20,12,6,.45) 0%,rgba(20,12,6,.15) 40%,rgba(20,12,6,.78) 100%)}
+.hero h1,.hero-title{text-shadow:0 2px 30px rgba(0,0,0,.25)}
+.search{border-radius:999px;padding:6px;gap:0;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.search label{border-right:1px solid var(--line);padding:8px 22px}
+.sbtn{border-radius:999px;padding:0 34px}
+.badge{background:rgba(255,255,255,.14)}
+
+.intro{padding:120px 0 110px}
+.collage .big{border-radius:20px}
+.collage .small{border-radius:16px}
+
+/* why book direct */
+.why{padding:0 0 30px}
+.why-title{font-size:clamp(26px,3vw,36px);text-align:center;margin-bottom:30px}
+.why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.why-item{background:var(--soft);border-radius:18px;padding:24px 22px}
+.why-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--accent);font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+.why-item b{display:block;font-size:17px}
+.why-item p{color:var(--muted);font-size:15px;margin-top:6px;line-height:1.5}
+
+/* apartments: 3 cards in a row, map below */
+#stays{padding:90px 0 80px}
+.split.stack{grid-template-columns:1fr;gap:44px}
+.split.stack .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.split.stack .mapcol{position:static}
+.split.stack .homemap{height:440px;min-height:0;border-radius:20px}
+.card{border-radius:20px;transition:transform .25s ease}
+.card:hover{transform:translateY(-4px)}
+.card .imgwrap{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 10px 30px rgba(60,40,20,.12)}
+.split .card .img,.split.stack .card .img{aspect-ratio:4/3.2;border-radius:0}
+.card:hover .img{transform:scale(1.05)}
+.chip{position:absolute;top:14px;background:rgba(255,255,255,.95);color:var(--ink);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.chip.rate{right:14px}
+.chip.fav{left:14px}
+.card .body{padding-top:16px}
+.card h3{font-size:clamp(22px,2vw,27px);margin-top:6px}
+.card h3 span{display:block;font-family:var(--sans);font-size:15px;line-height:1.4;margin-top:4px;color:var(--muted);font-weight:500}
+.card .row{margin-top:10px}
+
+/* cars */
+.carcard .imgwrap{border-radius:18px;box-shadow:0 10px 30px rgba(60,40,20,.1)}
+.carcard{transition:transform .25s}
+.carcard:hover{transform:translateY(-4px)}
+
+/* host */
+#about{background:linear-gradient(180deg,var(--soft),var(--sand));border-radius:32px;margin:0 16px}
+.fact{background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 18px rgba(60,40,20,.06)}
+.fact b{color:var(--accent)}
+
+/* closing banner */
+.cta{min-height:76vh;margin:0 16px;border-radius:32px}
+.cta:after{background:linear-gradient(180deg,rgba(20,12,6,.25),rgba(20,12,6,.65))}
+.cta-in{position:relative;z-index:1;text-align:center;color:#fff;padding:0 20px;max-width:760px}
+.cta-in h2{font-size:clamp(34px,5vw,64px)}
+.cta-in p{font-size:18px;margin:14px 0 34px;color:rgba(255,255,255,.9)}
+.boxbtn{display:inline-block;border:0;border-radius:999px;background:var(--accent);padding:18px 44px;font-size:clamp(18px,1.8vw,22px)}
+.boxbtn:hover{background:#fff;color:var(--ink)}
+
+/* footer */
+footer{margin-top:16px;padding:64px 0 40px}
+footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-items:start}
+.fcol{display:flex;flex-direction:column;gap:8px}
+.fcol b{color:#fff;font-size:13px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.fcol a{color:rgba(255,255,255,.85);text-decoration:none}
+.fcol a:hover{color:#fff}
+.fbrand p{max-width:320px;margin-top:6px}
+.fcopy{grid-column:1 / -1;border-top:1px solid rgba(255,255,255,.12);padding-top:22px;font-size:13px}
+
+/* apartment page */
+.gallery{border-radius:20px;overflow:hidden}
+.book{border-radius:20px}
+
+/* fade in when scrolled into view */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.card,.carcard{transition:none}}
+
+@media (max-width:1000px){
+  .split.stack .grid{grid-template-columns:1fr 1fr}
+  .why-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:860px){
+  .search{border-radius:18px;padding:0}
+  .search label{padding:10px 16px}
+  .sbtn{border-radius:0 0 18px 0;padding:14px;font-size:17px}
+  .split.stack .grid{grid-template-columns:1fr;gap:36px}
+  .split.stack .homemap{height:320px}
+  .split.stack .mapcol{order:1}
+  .why{padding-bottom:10px}
+  .why-grid{gap:12px}
+  .why-item{padding:18px 16px}
+  #about,.cta{margin:0 8px;border-radius:24px}
+  footer .wrap{grid-template-columns:1fr 1fr;gap:28px}
+  .fbrand{grid-column:1 / -1}
+}
 </style>
 </head>
 <body>
@@ -417,12 +516,22 @@ footer a{color:#fff}
   </div>
 </div></section>
 
+<section class="why"><div class="wrap">
+  <h2 class="why-title" data-i18n="whyTitle">Why book direct</h2>
+  <div class="why-grid">
+    <div class="why-item"><span class="why-ic">€</span><b data-i18n="why1t">No booking fees</b><p data-i18n="why1">You pay the nightly price — Airbnb adds up to ~20% on top.</p></div>
+    <div class="why-item"><span class="why-ic">★</span><b data-i18n="why2t">Superhost, 4.87 ★</b><p data-i18n="why2">Five years of hosting and more than 100 happy guests.</p></div>
+    <div class="why-item"><span class="why-ic">💬</span><b data-i18n="why3t">Reply within the hour</b><p data-i18n="why3">Write to us on WhatsApp in English, German or Albanian.</p></div>
+    <div class="why-item"><span class="why-ic">🚗</span><b data-i18n="why4t">Car on request</b><p data-i18n="why4">Golf or family van, with pick-up at Prishtina Airport.</p></div>
+  </div>
+</div></section>
+
 <section id="stays"><div class="wrap">
   <div class="section-head">
     <div><div class="eyebrow" data-i18n="where2">Ferizaj · Kosovo</div><h2 class="section-title" data-i18n="ourApts">Our apartments</h2></div>
   </div>
   <div class="searchinfo" id="searchInfo" hidden></div>
-  <div class="split">
+  <div class="split stack">
     <div class="grid" id="grid"></div>
     <div class="mapcol"><div class="homemap" id="homeMap" role="region" aria-label="Map"></div></div>
   </div>
@@ -462,14 +571,18 @@ footer a{color:#fff}
 
 <section class="cta">
   <img src="/photos/arch-point/04.jpg" alt="" loading="lazy">
-  <a class="boxbtn" href="#stays" data-i18n="ctaBtn">Book your stay</a>
+  <div class="cta-in">
+    <h2 data-i18n="ctaTitle">Your stay in Ferizaj starts here</h2>
+    <p data-i18n="ctaText">Pick your dates, send a request — Arian confirms within the hour.</p>
+    <a class="boxbtn" href="#stays" data-i18n="ctaBtn">Book your stay</a>
+  </div>
 </section>
 
 <footer id="contact"><div class="wrap">
-  <a class="logo" href="/">Ferizaj<span>Stays</span></a>
-  <span><span data-i18n="phone">WhatsApp / phone</span>: <a href="https://wa.me/38349947897">+383 49 947 897</a> · <a href="tel:+38344868916">+383 44 868 916</a></span>
-  <a id="footGuide" href="/en/things-to-do" data-i18n="navGuide">Things to do</a>
-  <span>© 2026 Ferizaj Stays · Ferizaj, Kosovo</span>
+  <div class="fcol fbrand"><a class="logo" href="/">Ferizaj<span>Stays</span></a><p data-i18n="footAbout">Three apartments in Ferizaj, Kosovo — booked directly with your host.</p></div>
+  <div class="fcol"><b data-i18n="footStay">Stay</b><a href="#stays" data-i18n="ourApts">Our apartments</a><a href="#cars" data-i18n="carsTitle">Rent a car</a><a id="footGuide" href="/en/things-to-do" data-i18n="navGuide">Things to do</a></div>
+  <div class="fcol"><b data-i18n="footHelp">Contact</b><span data-i18n="phone">WhatsApp / phone</span><a href="https://wa.me/38349947897">+383 49 947 897</a><a href="tel:+38344868916">+383 44 868 916</a></div>
+  <div class="fcopy">© 2026 Ferizaj Stays · Ferizaj, Kosovo</div>
 </div></footer>
 
 <!-- full-screen photo viewer -->
@@ -844,6 +957,13 @@ function markFullCars(){
   }
   renderSummary();
 }
+
+/* ===== Fade sections in as they scroll into view ===== */
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+  document.querySelectorAll(".intro .statement, .collage, .why-item, #stays .section-head, #cars .section-head, .about > *, .teaser-in, .cta-in").forEach(el => { el.classList.add("reveal"); io.observe(el); });
+})();
 
 /* ===== Full-screen photo viewer ===== */
 let vList = [], vIdx = 0, vName = "";
