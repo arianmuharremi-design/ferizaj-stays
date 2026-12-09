@@ -358,11 +358,19 @@ function renderPage(lang, p, page = "home") {
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${pageUrl}">`,
     `<meta property="og:image" content="${image}">`,
+    `<meta property="og:image:alt" content="${esc(p ? (car ? H.carTitle(p) : H.title(p)) : "Ferizaj Stays")}">`,
     `<meta property="og:locale" content="${OG_LOCALE[lang]}">`,
     ...LANGS.filter(l => l !== lang).map(l => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`),
     `<meta name="twitter:card" content="summary_large_image">`,
     process.env.GOOGLE_SITE_VERIFICATION ? `<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">` : "",
     jsonLd(structured),
+    // breadcrumbs (home › page) on apartment, car and guide pages
+    slug ? jsonLd({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Ferizaj Stays", item: `${PUBLIC_URL}/${lang}/` },
+      { "@type": "ListItem", position: 2, name: car ? H.carTitle(p) : p ? H.title(p) : H.tr(SHARED.GUIDE.title), item: pageUrl },
+    ] }) : "",
+    !slug ? jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: SHARED.FAQ.map(f => ({
+      "@type": "Question", name: H.tr(f.q), acceptedAnswer: { "@type": "Answer", text: H.tr(f.a) } })) }) : "",
   ].filter(Boolean).join("\n");
 
   let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
@@ -374,6 +382,7 @@ function renderPage(lang, p, page = "home") {
     .replace(/\n\s*<div class="mapcol">.*<\/div><\/div>/, m => SHARED.MAPS_ON ? m : "")
     .replace('<div class="split">', SHARED.MAPS_ON ? '<div class="split">' : '<div class="split nomap">')
     .replace('<div class="grid" id="grid"></div>', `<div class="grid" id="grid">${PROPERTIES.map(H.cardHTML).join("")}</div>`)
+    .replace('<div class="faq-list" id="faqList"></div>', `<div class="faq-list" id="faqList">${H.faqHTML()}</div>`)
     .replace('<div class="cars-grid" id="carsGrid"></div>', `<div class="cars-grid" id="carsGrid">${SHARED.CARS.map(H.carCardHTML).join("")}</div>`)
     .replace(/(<a data-lang="(\w+)" lang="\w+" hreflang="\w+") href="[^"]*">/g,
       (_, open, l) => `${open} href="/${l}/${slug}"${l === lang ? ' class="on"' : ""}>`)
@@ -400,13 +409,18 @@ function renderPage(lang, p, page = "home") {
 
 function sitemap() {
   const { LANGS, PROPERTIES } = SHARED;
+  const photosFor = slug => {
+    const x = [...PROPERTIES, ...SHARED.CARS].find(i => i.slug === slug);
+    return (x ? x.photos : slug ? [] : PROPERTIES.map(i => i.photos[0])).filter(u => u.startsWith("/photos/"));
+  };
   const pages = ["", ...PROPERTIES.map(p => p.slug), ...SHARED.CARS.map(c => c.slug), SHARED.GUIDE.slug];
   const urls = pages.flatMap(slug => LANGS.map(lang => [
     `<url><loc>${PUBLIC_URL}/${lang}/${slug}</loc>`,
     ...LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="${PUBLIC_URL}/${l}/${slug}"/>`),
+    ...(photosFor(slug)).map(u => `<image:image><image:loc>${PUBLIC_URL}${u}</image:loc></image:image>`),
     `<changefreq>weekly</changefreq><priority>${slug ? "0.8" : "1.0"}</priority></url>`,
   ].join("")));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
 /* ---------- http ---------- */

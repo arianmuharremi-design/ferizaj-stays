@@ -31,6 +31,38 @@ const A = {
   coAlarm:   { en:"Carbon monoxide alarm", sq:"Alarm për monoksid karboni", de:"Kohlenmonoxidmelder" },
 };
 
+/* Questions guests ask (home page; also given to Google as FAQ data) */
+const FAQ = [
+  { q: { en:"Where in Ferizaj are the apartments?", sq:"Ku ndodhen apartamentet në Ferizaj?", de:"Wo in Ferizaj liegen die Wohnungen?" },
+    a: { en:"Arch Point is in the city centre, a few minutes' walk from the square and The Village shopping centre. Intercon is about a 7-minute walk (500 m) from The Village. Dream Palace is about 15 minutes on foot (3 minutes by car) from the centre.",
+         sq:"Arch Point është në qendër të qytetit, disa minuta në këmbë nga sheshi dhe qendra tregtare The Village. Intercon është rreth 7 minuta në këmbë (500 m) nga The Village. Dream Palace është rreth 15 minuta në këmbë (3 minuta me makinë) nga qendra.",
+         de:"Arch Point liegt im Stadtzentrum, wenige Gehminuten vom Platz und dem Einkaufszentrum The Village. Intercon ist etwa 7 Gehminuten (500 m) von The Village entfernt. Dream Palace liegt ca. 15 Gehminuten (3 Minuten mit dem Auto) vom Zentrum." } },
+  { q: { en:"How do I book, and how do I pay?", sq:"Si rezervoj dhe si paguaj?", de:"Wie buche und bezahle ich?" },
+    a: { en:"Choose your dates and send a request — you pay nothing yet. Arian confirms within the hour. Then you pay a 30% deposit by bank transfer or Western Union; the rest is paid on arrival, in cash or by transfer.",
+         sq:"Zgjidhni datat dhe dërgoni kërkesën – nuk paguani asgjë ende. Ariani konfirmon brenda orës. Pastaj paguani 30% kapar me transfer bankar ose Western Union; pjesa tjetër paguhet në mbërritje, me para në dorë ose me transfer.",
+         de:"Wählen Sie Ihre Daten und senden Sie eine Anfrage – Sie zahlen noch nichts. Arian bestätigt innerhalb einer Stunde. Danach zahlen Sie 30 % an, per Banküberweisung oder Western Union; den Rest bei Ankunft, bar oder per Überweisung." } },
+  { q: { en:"Why is it cheaper than on Airbnb?", sq:"Pse është më lirë se në Airbnb?", de:"Warum ist es günstiger als bei Airbnb?" },
+    a: { en:"When you book directly there are no platform fees — Airbnb adds up to about 20% on top of the nightly price. Stays of 7 nights or more get 10% off, and 28 nights or more get 20% off.",
+         sq:"Kur rezervoni direkt nuk ka tarifa platforme – Airbnb shton deri në rreth 20% mbi çmimin për natë. Për 7 netë e më shumë keni 10% zbritje, për 28 netë e më shumë 20%.",
+         de:"Bei einer Direktbuchung fallen keine Plattformgebühren an – Airbnb schlägt bis zu etwa 20 % auf den Übernachtungspreis auf. Ab 7 Nächten gibt es 10 % Rabatt, ab 28 Nächten 20 %." } },
+  { q: { en:"What are the check-in and check-out times?", sq:"Në çfarë ore është hyrja dhe dalja?", de:"Wann sind Check-in und Check-out?" },
+    a: { en:"Check-in is from 15:00 and check-out is by 11:00. We meet you in person when you arrive.",
+         sq:"Hyrja është nga ora 15:00 dhe dalja deri në ora 11:00. Ju presim personalisht kur mbërrini.",
+         de:"Check-in ab 15:00, Check-out bis 11:00. Wir empfangen Sie persönlich bei der Ankunft." } },
+  { q: { en:"Is there parking?", sq:"A ka parking?", de:"Gibt es Parkplätze?" },
+    a: { en:"Yes, parking is free at all three apartments: a reserved space in the building's garage at Arch Point, and in front of the building at Intercon and Dream Palace.",
+         sq:"Po, parkimi është falas te të tri apartamentet: vend i rezervuar në garazhin e ndërtesës te Arch Point, dhe para ndërtesës te Intercon dhe Dream Palace.",
+         de:"Ja, Parken ist bei allen drei Wohnungen kostenlos: ein reservierter Platz in der Tiefgarage bei Arch Point, vor dem Gebäude bei Intercon und Dream Palace." } },
+  { q: { en:"Can you pick me up at Prishtina Airport, or rent me a car?", sq:"A mund të më merrni në aeroportin e Prishtinës ose të më jepni makinë me qira?", de:"Können Sie mich am Flughafen Prishtina abholen oder mir ein Auto vermieten?" },
+    a: { en:"Yes. We rent automatic VW Golf 6 and Golf 7 cars and a family van for 8–9 people. Pick-up in Ferizaj is free; we can also meet you at Prishtina Airport for a fee — just ask.",
+         sq:"Po. Japim me qira VW Golf 6 dhe Golf 7 automatike dhe një furgon familjar për 8–9 persona. Marrja në Ferizaj është falas; mund t'ju presim edhe në aeroportin e Prishtinës me pagesë – vetëm na pyetni.",
+         de:"Ja. Wir vermieten automatische VW Golf 6 und Golf 7 sowie einen Familienvan für 8–9 Personen. Die Übergabe in Ferizaj ist kostenlos; gegen Aufpreis treffen wir Sie auch am Flughafen Prishtina – fragen Sie einfach." } },
+  { q: { en:"What is the cancellation policy?", sq:"Cila është politika e anulimit?", de:"Wie sind die Stornobedingungen?" },
+    a: { en:"Full refund of the deposit up to 30 days before check-in, 50% between 30 and 7 days before, and no refund in the last 7 days.",
+         sq:"Kapari kthehet plotësisht deri 30 ditë para hyrjes, 50% nga 30 deri 7 ditë para, dhe pa kthim në 7 ditët e fundit.",
+         de:"Volle Rückerstattung der Anzahlung bis 30 Tage vor Anreise, 50 % zwischen 30 und 7 Tagen vorher, danach keine Rückerstattung." } },
+];
+
 /* Photo tour: rooms and their details, as on the Airbnb listings */
 const ROOM_T = {
   "Living room":       { sq:"Dhoma e ndenjes", de:"Wohnzimmer" },
@@ -226,7 +258,7 @@ const T = {
     allPhotos:"Show all photos", close:"Close", photoTour:"Photo tour", photosN:"photos",
     mapTitle:"Where the apartments are", approxLoc:"Check-in details are sent after booking.", gmaps:"Open in Google Maps", mapLink:"View apartment",
     intro:"Three calm, carefully kept apartments close to the centre of Ferizaj — booked directly with your host, without platform fees.", seeApts:"See the apartments", viewApt:"View & book", ctaBtn:"Book your stay", where2:"Ferizaj · Kosovo",
-    whyTitle:"Why book direct", why1t:"No booking fees", why1:"You pay the nightly price — Airbnb adds up to ~20% on top.",
+    faqTitle:"Questions & answers", whyTitle:"Why book direct", why1t:"No booking fees", why1:"You pay the nightly price — Airbnb adds up to ~20% on top.",
     why2t:"Superhost, 4.87 ★", why2:"Five years of hosting and more than 100 happy guests.",
     why3t:"Reply within the hour", why3:"Write to us on WhatsApp in English, German or Albanian.",
     why4t:"Car on request", why4:"Golf or family van, with pick-up at Prishtina Airport.",
@@ -276,7 +308,7 @@ const T = {
     allPhotos:"Shiko të gjitha fotot", close:"Mbyll", photoTour:"Turi i fotove", photosN:"foto",
     mapTitle:"Ku ndodhen apartamentet", approxLoc:"Detajet e hyrjes ju dërgohen pas rezervimit.", gmaps:"Hape në Google Maps", mapLink:"Shiko apartamentin",
     intro:"Tri apartamente të qeta dhe të mirëmbajtura me kujdes, afër qendrës së Ferizajt – të rezervuara direkt te mikpritësi, pa tarifa platformash.", seeApts:"Shikoni apartamentet", viewApt:"Shiko & rezervo", ctaBtn:"Rezervoni qëndrimin", where2:"Ferizaj · Kosovë",
-    whyTitle:"Pse të rezervoni direkt", why1t:"Pa tarifa rezervimi", why1:"Paguani vetëm çmimin për natë – Airbnb shton deri në ~20%.",
+    faqTitle:"Pyetje & përgjigje", whyTitle:"Pse të rezervoni direkt", why1t:"Pa tarifa rezervimi", why1:"Paguani vetëm çmimin për natë – Airbnb shton deri në ~20%.",
     why2t:"Superhost, 4.87 ★", why2:"Pesë vjet mikpritje dhe mbi 100 mysafirë të kënaqur.",
     why3t:"Përgjigje brenda orës", why3:"Na shkruani në WhatsApp në shqip, gjermanisht ose anglisht.",
     why4t:"Makinë sipas kërkesës", why4:"Golf ose furgon familjar, me marrje në aeroportin e Prishtinës.",
@@ -326,7 +358,7 @@ const T = {
     allPhotos:"Alle Fotos anzeigen", close:"Schließen", photoTour:"Fototour", photosN:"Fotos",
     mapTitle:"Wo die Wohnungen liegen", approxLoc:"Die Check-in-Infos erhalten Sie nach der Buchung.", gmaps:"In Google Maps öffnen", mapLink:"Wohnung ansehen",
     intro:"Drei ruhige, liebevoll gepflegte Wohnungen nahe dem Zentrum von Ferizaj – direkt beim Gastgeber gebucht, ohne Plattformgebühren.", seeApts:"Wohnungen ansehen", viewApt:"Ansehen & buchen", ctaBtn:"Aufenthalt buchen", where2:"Ferizaj · Kosovo",
-    whyTitle:"Warum direkt buchen", why1t:"Keine Buchungsgebühren", why1:"Sie zahlen nur den Übernachtungspreis – Airbnb schlägt bis zu ~20 % auf.",
+    faqTitle:"Fragen & Antworten", whyTitle:"Warum direkt buchen", why1t:"Keine Buchungsgebühren", why1:"Sie zahlen nur den Übernachtungspreis – Airbnb schlägt bis zu ~20 % auf.",
     why2t:"Superhost, 4,87 ★", why2:"Fünf Jahre Gastgeber und über 100 zufriedene Gäste.",
     why3t:"Antwort innerhalb einer Stunde", why3:"Schreiben Sie uns auf WhatsApp – auf Deutsch, Englisch oder Albanisch.",
     why4t:"Auto auf Wunsch", why4:"Golf oder Familienvan, Abholung am Flughafen Prishtina.",
@@ -607,12 +639,19 @@ function make(lang) {
   const t = k => T[lang][k] ?? T.en[k];
   const tr = o => typeof o === "string" ? o : (o[lang] ?? o.en);
   const room = name => (ROOM_T[name] && ROOM_T[name][lang]) || name;
+  // "Arch Point – Living room" (from the photo tour), else "Arch Point – photo 3"
+  const photoAlt = (p, u) => {
+    const r = (p.rooms || []).find(r => r.photos.includes(u));
+    if (!r) return `${p.name} – ${t("photo")} ${p.photos.indexOf(u) + 1}`;
+    return `${p.name}, Ferizaj – ${room(r.name)}${r.photos.length > 1 ? `, ${t("photo")} ${r.photos.indexOf(u) + 1}` : ""}`;
+  };
+  const faqHTML = () => FAQ.map(f => `<details class="faq"><summary>${esc(tr(f.q))}</summary><p>${esc(tr(f.a))}</p></details>`).join("");
   // "Photo tour" on the apartment page: one card per room (its first photo, name, details)
   const tourHTML = p => !p.rooms ? "" : `
     <section class="sec tour"><h2>${t("photoTour")}</h2>
       <div class="tour-row">${p.rooms.map((r, i) => `
         <button class="tour-card" type="button" data-room="${i}">
-          <img src="${small(r.photos[0])}" alt="${esc(room(r.name))}" loading="lazy">
+          <img src="${small(r.photos[0])}" alt="${esc(p.name + " – " + room(r.name))}" width="380" height="260" loading="lazy">
           <b>${esc(room(r.name))}</b>
           <span>${r.items.length ? esc(r.items.map(room).join(" · ")) : `${r.photos.length} ${t("photosN")}`}</span>
         </button>`).join("")}
@@ -647,10 +686,16 @@ function make(lang) {
       </div>
     </a>`;
 
+  // top gallery: the main photo, then the first photo of each other room (topped up in tour order)
+  const galleryPhotos = p => {
+    const coverRoom = (p.rooms || []).find(r => r.photos.includes(p.photos[0]));
+    const firsts = (p.rooms || []).filter(r => r !== coverRoom).map(r => r.photos[0]);
+    return [...new Set([p.photos[0], ...firsts, ...p.photos])].slice(0, 5);
+  };
   const detailHTML = p => `
     <h1>${esc(title(p))}</h1>
     <div class="meta">★ ${num(p.rating)} · ${p.reviews} ${t("reviews")}${p.guestFavorite ? " · " + t("guestFav") : ""} · Ferizaj, Kosovo</div>
-    <div class="gallery">${p.photos.slice(0,5).map((u,i) => `<img src="${i ? small(u) : u}" alt="${esc(p.name)} – ${t("photo")} ${i+1}" ${i ? 'loading="lazy"' : ""} data-photo="${i}">`).join("")}
+    <div class="gallery">${galleryPhotos(p).map((u,i) => `<img src="${i ? small(u) : u}" alt="${esc(photoAlt(p, u))}" width="${i ? 800 : 1600}" height="${i ? 533 : 1067}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} data-photo="${p.photos.indexOf(u)}">`).join("")}
       ${p.photos.length > 5 ? `<button class="allbtn" id="allPhotos" type="button">▦ ${t("allPhotos")} (${p.photos.length})</button>` : ""}</div>
     ${tourHTML(p)}
     <div class="layout">
@@ -798,10 +843,10 @@ function make(lang) {
       </aside>
     </div>`;
 
-  return { lang, t, tr, room, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
+  return { lang, t, tr, room, photoAlt, faqHTML, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
 }
 
-const SHARED = { ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
+const SHARED = { FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
 if (typeof module !== "undefined" && module.exports) module.exports = SHARED;
 else root.SHARED = SHARED;
 

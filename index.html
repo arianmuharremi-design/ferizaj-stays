@@ -373,6 +373,16 @@ footer a{color:#fff}
   .gallery img:nth-child(n+4){display:none}
 }
 
+/* questions & answers */
+.faqsec{padding:20px 0 110px}
+.faq-list{margin-top:34px;max-width:860px;border-top:1px solid var(--line)}
+.faq{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:22px 44px 22px 0;font-weight:600;font-size:18px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:26px;font-weight:400;color:var(--accent);transition:transform .2s}
+.faq[open] summary:after{transform:translateY(-50%) rotate(45deg)}
+.faq p{color:var(--muted);font-size:16px;padding:0 44px 22px 0;max-width:760px}
+
 /* ===== Visual refresh ===== */
 :root{--soft:#f7f2ec;--line:#ebe4da;--accent:#b4532a;--sand:#efe6da;--radius:14px}
 body{background:#fffdfa}
@@ -487,7 +497,7 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
 </div></header>
 
 <section class="hero" id="hero">
-  <img class="hero-img" src="/photos/arch-point/01.jpg" alt="" fetchpriority="high">
+  <img class="hero-img" src="/photos/arch-point/01.jpg" alt="Arch Point, Ferizaj" width="1600" height="1067" fetchpriority="high">
   <div class="hero-inner wrap">
     <div class="eyebrow" data-i18n="where2">Ferizaj · Kosovo</div>
     <h1 data-i18n="heroTitle">Your home in the heart of Ferizaj</h1>
@@ -511,8 +521,8 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
 <section class="intro"><div class="wrap">
   <p class="statement" data-i18n="intro">Three calm, carefully kept apartments, a short walk from the centre of Ferizaj — booked directly with your host, without platform fees.</p>
   <div class="collage">
-    <img class="big" src="/photos/intercon/20.jpg" alt="Intercon" loading="lazy">
-    <img class="small" src="/photos/arch-point/07-sm.jpg" alt="Arch Point" loading="lazy">
+    <img class="big" src="/photos/intercon/20.jpg" alt="Intercon, Ferizaj" width="1600" height="1067" loading="lazy">
+    <img class="small" src="/photos/arch-point/07-sm.jpg" alt="Arch Point, Ferizaj" width="800" height="533" loading="lazy">
   </div>
 </div></section>
 
@@ -569,8 +579,14 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
   <a class="pill" id="guideBtn" href="/en/things-to-do"><i></i><span data-i18n="guideBtn">See our tips</span></a>
 </div></section>
 
+<section class="faqsec" id="faq"><div class="wrap">
+  <div class="eyebrow" data-i18n="where2">Ferizaj · Kosovo</div>
+  <h2 class="section-title" data-i18n="faqTitle">Questions &amp; answers</h2>
+  <div class="faq-list" id="faqList"></div>
+</div></section>
+
 <section class="cta">
-  <img src="/photos/arch-point/04.jpg" alt="" loading="lazy">
+  <img src="/photos/arch-point/04.jpg" alt="" width="1600" height="1067" loading="lazy">
   <div class="cta-in">
     <h2 data-i18n="ctaTitle">Your stay in Ferizaj starts here</h2>
     <p data-i18n="ctaText">Pick your dates, send a request — Arian confirms within the hour.</p>
@@ -644,6 +660,7 @@ function applyLang(){
   H = S.make(lang);
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  if($("#faqList")) $("#faqList").innerHTML = H.faqHTML();
   renderGrid();
   if($("#detail").classList.contains("open") && state){
     const calOpen = $("#cal")?.classList.contains("open");
@@ -958,6 +975,8 @@ function markFullCars(){
   renderSummary();
 }
 
+if($("#faqList") && !$("#faqList").children.length) $("#faqList").innerHTML = H.faqHTML();
+
 /* ===== Fade sections in as they scroll into view ===== */
 (function(){
   if(!("IntersectionObserver" in window)) return;
@@ -978,7 +997,7 @@ function showViewer(){
   img.style.opacity = .3;
   img.onload = () => img.style.opacity = 1;
   img.src = vList[vIdx];
-  img.alt = `${vName} – ${t("photo")} ${vIdx + 1}`;
+  img.alt = state && state.p && state.p.photos === vList ? H.photoAlt(state.p, vList[vIdx]) : `${vName} – ${t("photo")} ${vIdx + 1}`;
   $("#vCount").textContent = `${vIdx + 1} / ${vList.length}`;
   // load the neighbours early so the next tap is instant
   [1, -1].forEach(d => { const n = new Image(); n.src = vList[(vIdx + d + vList.length) % vList.length]; });
@@ -1004,7 +1023,7 @@ $("#viewer").addEventListener("touchend", e => {
 function openPhotos(start){
   const p = state.p;
   $("#paTitle").textContent = p.name;
-  const img = u => `<img src="${u}" alt="${esc(p.name)} – ${t("photo")} ${p.photos.indexOf(u)+1}" loading="lazy" id="pa${p.photos.indexOf(u)}" data-i="${p.photos.indexOf(u)}">`;
+  const img = u => `<img src="${u}" alt="${esc(H.photoAlt(p, u))}" loading="lazy" id="pa${p.photos.indexOf(u)}" data-i="${p.photos.indexOf(u)}">`;
   if(p.rooms){
     // Airbnb-style: room thumbnails on top, then each room with its details and photos
     $("#paRooms").innerHTML = p.rooms.map((r, i) => `<button type="button" data-go="${i}"><img src="${S.small(r.photos[0])}" alt="">${esc(H.room(r.name))}</button>`).join("");
