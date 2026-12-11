@@ -452,6 +452,7 @@ function renderPage(lang, p, page = "home") {
     .replace(/\n\s*<div class="mapcol">.*<\/div><\/div>/, m => SHARED.MAPS_ON ? m : "")
     .replace('<div class="split">', SHARED.MAPS_ON ? '<div class="split">' : '<div class="split nomap">')
     .replace('<div class="grid" id="grid"></div>', `<div class="grid" id="grid">${PROPERTIES.map(H.cardHTML).join("")}</div>`)
+    .replace('<div class="rv-grid" id="revList"></div>', `<div class="rv-grid" id="revList">${H.reviewsHTML()}</div>`)
     .replace('<div class="faq-list" id="faqList"></div>', `<div class="faq-list" id="faqList">${H.faqHTML()}</div>`)
     .replace('<div class="cars-grid" id="carsGrid"></div>', `<div class="cars-grid" id="carsGrid">${SHARED.CARS.map(H.carCardHTML).join("")}</div>`)
     // rent-a-car hidden for now (CARS_ON in shared.js): section, menu and footer links, "why" item

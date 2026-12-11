@@ -33,6 +33,34 @@ const A = {
 };
 
 /* Questions guests ask (home page; also given to Google as FAQ data) */
+// Guest reviews from Airbnb (5 stars). Names are never stored here; host names left out of the quotes.
+const REVIEWS = [
+  { apt: "centrum", when: "2026-04", from: { en:"USA", sq:"SHBA", de:"USA" },
+    q: { en:"This place was honestly one of the cleanest spots I’ve ever stayed in — everything felt fresh, spotless, and really well taken care of. The space had such a cozy, homey vibe.",
+         sq:"Sinqerisht, një nga vendet më të pastra ku kam qëndruar ndonjëherë – gjithçka dukej e freskët, pa asnjë njollë dhe shumë e mirëmbajtur. Hapësira kishte një atmosferë shumë të ngrohtë, si në shtëpi.",
+         de:"Ehrlich gesagt eine der saubersten Unterkünfte, in denen ich je war – alles wirkte frisch, makellos und wirklich gut gepflegt. Die Wohnung hatte eine richtig gemütliche, wohnliche Atmosphäre." } },
+  { apt: "panorama", when: "2026-09", from: { en:"Georgia", sq:"Gjeorgji", de:"Georgien" },
+    q: { en:"Best house in Kosovo! Very clean, very good area, peaceful, cozy, comfortable — it’s even better than the pictures.",
+         sq:"Shtëpia më e mirë në Kosovë! Shumë e pastër, zonë shumë e mirë, e qetë, e ngrohtë dhe komode – edhe më e mirë se në foto.",
+         de:"Die beste Unterkunft im Kosovo! Sehr sauber, sehr gute Gegend, ruhig, gemütlich, bequem – sogar besser als auf den Fotos." } },
+  { apt: "centrum", when: "2022-07", from: null,
+    q: { en:"The apartment was incredible, far better than the four-star hotel we stayed in the following night. Great value for money.",
+         sq:"Apartamenti ishte i jashtëzakonshëm, shumë më i mirë se hoteli me katër yje ku fjetëm natën tjetër. Vlerë e shkëlqyer për çmimin.",
+         de:"Die Wohnung war unglaublich, weit besser als das Vier-Sterne-Hotel, in dem wir die Nacht darauf übernachtet haben. Sehr gutes Preis-Leistungs-Verhältnis." } },
+  { apt: "panorama", when: "2026-07", from: null,
+    q: { en:"It really exceeded our expectations. We felt right at home, and so did the whole family. Everything was sparkling clean — we enjoyed it so much that we extended our stay.",
+         sq:"Vërtet i tejkaloi pritjet tona. U ndjemë si në shtëpi, e gjithë familja. Gjithçka ishte e pastër si drita – na pëlqeu aq shumë sa e zgjatëm qëndrimin.",
+         de:"Hat unsere Erwartungen wirklich übertroffen. Wir und die ganze Familie haben uns wie zu Hause gefühlt. Alles war blitzsauber – es hat uns so gut gefallen, dass wir verlängert haben." } },
+  { apt: "mountain-view", when: "2024-09", from: null,
+    q: { en:"The place was spotless, with an impressive level of cleanliness that made me feel immediately at home. The location could not have been better. I will come back for sure.",
+         sq:"Vendi ishte pa asnjë njollë, me një pastërti mbresëlënëse që më bëri të ndihem menjëherë si në shtëpi. Vendndodhja nuk mund të ishte më e mirë. Do të kthehem patjetër.",
+         de:"Die Wohnung war makellos, so beeindruckend sauber, dass ich mich sofort wie zu Hause gefühlt habe. Die Lage hätte nicht besser sein können. Ich komme ganz sicher wieder." } },
+  { apt: "mountain-view", when: "2024-04", from: { en:"Turkey", sq:"Turqi", de:"Türkei" },
+    q: { en:"It’s definitely worth staying, even just for the view! The house was spotless and had all the amenities.",
+         sq:"Ia vlen patjetër të qëndrosh, qoftë edhe vetëm për pamjen! Shtëpia ishte e pastër si drita dhe kishte gjithçka që nevojitet.",
+         de:"Ein Aufenthalt lohnt sich auf jeden Fall, allein schon wegen der Aussicht! Die Wohnung war makellos und hatte alles, was man braucht." } },
+];
+
 const FAQ = [
   { q: { en:"Where in Ferizaj are the apartments?", sq:"Ku ndodhen apartamentet në Ferizaj?", de:"Wo in Ferizaj liegen die Wohnungen?" },
     a: { en:"Centrum is in the city centre, a few minutes' walk from the square and The Village shopping centre. Panorama is about a 7-minute walk (500 m) from The Village. Mountain View is about 15 minutes on foot (3 minutes by car) from the centre.",
@@ -259,7 +287,7 @@ const T = {
     allPhotos:"Show all photos", close:"Close", photoTour:"Photo tour", photosN:"photos",
     mapTitle:"Where the apartments are", approxLoc:"Check-in details are sent after booking.", gmaps:"Open in Google Maps", mapLink:"View apartment",
     intro:"Three calm, carefully kept apartments close to the centre of Ferizaj — booked directly with your host, without platform fees.", seeApts:"See the apartments", viewApt:"View & book", ctaBtn:"Book your stay", where2:"Ferizaj · Kosovo",
-    faqTitle:"Questions & answers", whyTitle:"Why book direct", why1t:"No booking fees", why1:"You pay the nightly price — Airbnb adds up to ~20% on top.",
+    faqTitle:"Questions & answers", revTitle:"What guests say", revSub:"5-star reviews from our Airbnb guests", revGuest:"Airbnb guest", revNote:"Guest names hidden for privacy · reviews translated where needed", months:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], whyTitle:"Why book direct", why1t:"No booking fees", why1:"You pay the nightly price — Airbnb adds up to ~20% on top.",
     why2t:"Superhost, 4.87 ★", why2:"Five years of hosting and more than 100 happy guests.",
     why3t:"Reply within the hour", why3:"Write to us on WhatsApp in English, German or Albanian.",
     why4t:"Car on request", why4:"Golf or family van, with pick-up at Prishtina Airport.",
@@ -309,7 +337,7 @@ const T = {
     allPhotos:"Shiko të gjitha fotot", close:"Mbyll", photoTour:"Turi i fotove", photosN:"foto",
     mapTitle:"Ku ndodhen apartamentet", approxLoc:"Detajet e hyrjes ju dërgohen pas rezervimit.", gmaps:"Hape në Google Maps", mapLink:"Shiko apartamentin",
     intro:"Tri apartamente të qeta dhe të mirëmbajtura me kujdes, afër qendrës së Ferizajt – të rezervuara direkt te mikpritësi, pa tarifa platformash.", seeApts:"Shikoni apartamentet", viewApt:"Shiko & rezervo", ctaBtn:"Rezervoni qëndrimin", where2:"Ferizaj · Kosovë",
-    faqTitle:"Pyetje & përgjigje", whyTitle:"Pse të rezervoni direkt", why1t:"Pa tarifa rezervimi", why1:"Paguani vetëm çmimin për natë – Airbnb shton deri në ~20%.",
+    faqTitle:"Pyetje & përgjigje", revTitle:"Çfarë thonë mysafirët", revSub:"Vlerësime me 5 yje nga mysafirët tanë në Airbnb", revGuest:"Mysafir në Airbnb", revNote:"Emrat e mysafirëve janë fshehur për privatësi · vlerësimet janë përkthyer", months:["jan","shk","mar","pri","maj","qer","korr","gush","sht","tet","nën","dhj"], whyTitle:"Pse të rezervoni direkt", why1t:"Pa tarifa rezervimi", why1:"Paguani vetëm çmimin për natë – Airbnb shton deri në ~20%.",
     why2t:"Superhost, 4.87 ★", why2:"Pesë vjet mikpritje dhe mbi 100 mysafirë të kënaqur.",
     why3t:"Përgjigje brenda orës", why3:"Na shkruani në WhatsApp në shqip, gjermanisht ose anglisht.",
     why4t:"Makinë sipas kërkesës", why4:"Golf ose furgon familjar, me marrje në aeroportin e Prishtinës.",
@@ -359,7 +387,7 @@ const T = {
     allPhotos:"Alle Fotos anzeigen", close:"Schließen", photoTour:"Fototour", photosN:"Fotos",
     mapTitle:"Wo die Wohnungen liegen", approxLoc:"Die Check-in-Infos erhalten Sie nach der Buchung.", gmaps:"In Google Maps öffnen", mapLink:"Wohnung ansehen",
     intro:"Drei ruhige, liebevoll gepflegte Wohnungen nahe dem Zentrum von Ferizaj – direkt beim Gastgeber gebucht, ohne Plattformgebühren.", seeApts:"Wohnungen ansehen", viewApt:"Ansehen & buchen", ctaBtn:"Aufenthalt buchen", where2:"Ferizaj · Kosovo",
-    faqTitle:"Fragen & Antworten", whyTitle:"Warum direkt buchen", why1t:"Keine Buchungsgebühren", why1:"Sie zahlen nur den Übernachtungspreis – Airbnb schlägt bis zu ~20 % auf.",
+    faqTitle:"Fragen & Antworten", revTitle:"Das sagen unsere Gäste", revSub:"5-Sterne-Bewertungen unserer Airbnb-Gäste", revGuest:"Airbnb-Gast", revNote:"Namen der Gäste aus Datenschutzgründen verborgen · Bewertungen übersetzt", months:["Jan.","Feb.","März","Apr.","Mai","Juni","Juli","Aug.","Sep.","Okt.","Nov.","Dez."], whyTitle:"Warum direkt buchen", why1t:"Keine Buchungsgebühren", why1:"Sie zahlen nur den Übernachtungspreis – Airbnb schlägt bis zu ~20 % auf.",
     why2t:"Superhost, 4,87 ★", why2:"Fünf Jahre Gastgeber und über 100 zufriedene Gäste.",
     why3t:"Antwort innerhalb einer Stunde", why3:"Schreiben Sie uns auf WhatsApp – auf Deutsch, Englisch oder Albanisch.",
     why4t:"Auto auf Wunsch", why4:"Golf oder Familienvan, Abholung am Flughafen Prishtina.",
@@ -695,6 +723,13 @@ function make(lang) {
     if (!r) return `${p.name} – ${t("photo")} ${p.photos.indexOf(u) + 1}`;
     return `${p.name}, Ferizaj – ${room(r.name)}${r.photos.length > 1 ? `, ${t("photo")} ${r.photos.indexOf(u) + 1}` : ""}`;
   };
+  const reviewsHTML = slug => REVIEWS.filter(r => !slug || r.apt === slug).map((r, i) => {
+    const p = PROPERTIES.find(x => x.slug === r.apt), [y, m] = r.when.split("-");
+    const fake = ["Xxxxxx", "Xxxxx", "Xxxxxxx"][i % 3];
+    return `<figure class="rv"><div class="rv-stars" aria-label="5/5">★★★★★</div><blockquote>“${esc(tr(r.q))}”</blockquote>
+      <figcaption><span class="rv-av" aria-hidden="true"></span><span><b class="rv-name" aria-hidden="true">${fake}</b><span class="sr">${t("revGuest")}</span>
+      <small>${[r.from ? tr(r.from) : t("revGuest"), T[lang].months[+m - 1] + " " + y, slug ? "" : p ? p.name : ""].filter(Boolean).map(esc).join(" · ")}</small></span></figcaption></figure>`;
+  }).join("");
   const faqHTML = () => FAQ.filter(f => CARS_ON || !f.cars).map(f => `<details class="faq"><summary>${esc(tr(f.q))}</summary><p>${esc(tr(f.a))}</p></details>`).join("");
   // "Photo tour" on the apartment page: one card per room (its first photo, name, details)
   const tourHTML = p => !p.rooms ? "" : `
@@ -769,6 +804,7 @@ function make(lang) {
             b.ac ? ["❄️", b.ac === "living" ? L.bAcLiving : L.bAc] : null,
           ].filter(Boolean);
           return `<div class="block"><h2>${L.bTitle}</h2><ul class="infolist">${rows.map(([i, x]) => `<li><span aria-hidden="true">${i}</span>${x}</li>`).join("")}</ul></div>`; })() : ""}
+        ${REVIEWS.some(r => r.apt === p.slug) ? `<div class="block"><h2>${t("revTitle")}</h2><div class="rv-grid rv-one">${reviewsHTML(p.slug)}</div><p class="rv-note">${t("revNote")}</p></div>` : ""}
         <div class="block"><h2>${t("rTitle")}</h2><ul class="infolist">${T[lang].rules.map((x, i) => `<li><span aria-hidden="true">${["🔑","🕒","🚭","🐾","👶"][i]}</span>${i === 4 && p.building && p.building.cot ? T[lang].cotYes : x}</li>`).join("")}${(p.rulesExtra || []).map(r => `<li><span aria-hidden="true">${r.icon}</span>${tr(r)}</li>`).join("")}</ul></div>
         <div class="block"><h2>${t("payTitle")}</h2><ul class="paylist">${T[lang].payList.map(x => `<li>${x}</li>`).join("")}</ul></div>
         <div class="block" style="border:0"><h2>${t("where")}</h2><p>${p.whereText ? tr(p.whereText) : t("whereText")}</p>${MAPS_ON ? `
@@ -894,7 +930,7 @@ function make(lang) {
       </aside>
     </div>`;
 
-  return { lang, t, tr, room, photoAlt, faqHTML, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
+  return { lang, t, tr, room, photoAlt, faqHTML, reviewsHTML, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
 }
 
 const SHARED = { CARS_ON, applyPrices, nightPrices, savePct, webPrice, FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
