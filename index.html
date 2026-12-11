@@ -441,6 +441,11 @@ body{background:#fffdfa}
 .chip{position:absolute;top:14px;background:rgba(255,255,255,.95);color:var(--ink);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 .chip.rate{right:14px}
 .chip.fav{left:14px}
+/* small FS logo on apartment photos */
+.card .imgwrap::after,.gallery::after,.viewer::after{content:"";position:absolute;width:34px;height:34px;background:url(/brand/logo-mark.svg) center/contain no-repeat;opacity:.92;pointer-events:none;filter:drop-shadow(0 1px 4px rgba(0,0,0,.35));z-index:2}
+.card .imgwrap::after{right:14px;bottom:14px}
+.gallery::after{left:16px;bottom:16px;width:40px;height:40px}
+.viewer::after{right:22px;bottom:20px;width:40px;height:40px;position:fixed}
 .card .body{padding-top:16px}
 .card h3{font-size:clamp(22px,2vw,27px);margin-top:6px}
 .card h3 span{display:block;font-family:var(--sans);font-size:15px;line-height:1.4;margin-top:4px;color:var(--muted);font-weight:500}
