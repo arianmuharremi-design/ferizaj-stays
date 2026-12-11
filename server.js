@@ -392,7 +392,7 @@ function renderPage(lang, p, page = "home") {
   const image = abs((p && p.photos.length ? p : PROPERTIES[0]).photos[0]);
   const prices = PROPERTIES.map(x => x.price);
   const business = {
-    "@type": "LodgingBusiness", name: "Ferizaj Stays", url: `${PUBLIC_URL}/${lang}/`, logo: `${PUBLIC_URL}/brand/logo-mark-512.png`, sameAs: ["https://www.facebook.com/ferizajstays"],
+    "@type": "LodgingBusiness", name: "Ferizaj Stays", url: `${PUBLIC_URL}/${lang}/`, logo: `${PUBLIC_URL}/brand/logo-mark-512.png`, sameAs: ["https://www.facebook.com/ferizajstays", "https://www.instagram.com/ferizajstays/"],
     telephone: "+383 49 947 897", priceRange: `€${Math.min(...prices)}–€${Math.max(...prices)}`,
     image: PROPERTIES.map(x => abs(x.photos[0])),
     address: { "@type": "PostalAddress", addressLocality: "Ferizaj", addressCountry: "XK" },
