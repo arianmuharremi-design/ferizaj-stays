@@ -277,6 +277,7 @@ function createRequest(body) {
   const { listing, start, end } = body;
   const bad = checkDates(listing, start, end);
   if (bad) return [400, { error: bad }];
+  if (!SHARED.CARS_ON && CAR_IDS.includes(listing)) return [400, { error: "Car rental is not available at the moment" }];
   const minN = SHARED.byId(listing)?.minNights || 1;
   if (Math.round((Date.parse(end) - Date.parse(start)) / 864e5) < minN) return [400, { error: `Minimum stay is ${minN} nights` }];
   const name = clip(body.name, 100), phone = clip(body.phone, 40), email = clip(body.email, 120);
@@ -437,7 +438,7 @@ function renderPage(lang, p, page = "home") {
       { "@type": "ListItem", position: 1, name: "Ferizaj Stays", item: `${PUBLIC_URL}/${lang}/` },
       { "@type": "ListItem", position: 2, name: car ? H.carTitle(p) : p ? H.title(p) : H.tr(SHARED.GUIDE.title), item: pageUrl },
     ] }) : "",
-    !slug ? jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: SHARED.FAQ.map(f => ({
+    !slug ? jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: SHARED.FAQ.filter(f => SHARED.CARS_ON || !f.cars).map(f => ({
       "@type": "Question", name: H.tr(f.q), acceptedAnswer: { "@type": "Answer", text: H.tr(f.a) } })) }) : "",
   ].filter(Boolean).join("\n");
 
@@ -453,6 +454,11 @@ function renderPage(lang, p, page = "home") {
     .replace('<div class="grid" id="grid"></div>', `<div class="grid" id="grid">${PROPERTIES.map(H.cardHTML).join("")}</div>`)
     .replace('<div class="faq-list" id="faqList"></div>', `<div class="faq-list" id="faqList">${H.faqHTML()}</div>`)
     .replace('<div class="cars-grid" id="carsGrid"></div>', `<div class="cars-grid" id="carsGrid">${SHARED.CARS.map(H.carCardHTML).join("")}</div>`)
+    // rent-a-car hidden for now (CARS_ON in shared.js): section, menu and footer links, "why" item
+    .replace(/\n<section id="cars">[\s\S]*?<\/section>\n/, m => SHARED.CARS_ON ? m : "\n")
+    .replace(/<a href="#cars"[^>]*>[^<]*<\/a>/g, m => SHARED.CARS_ON ? m : "")
+    .replace(/\n\s*<div class="why-item"><span class="why-ic">🚗<\/span>.*<\/div>/, m => SHARED.CARS_ON ? m : "")
+    .replace('<div class="why-grid">', SHARED.CARS_ON ? '<div class="why-grid">' : '<div class="why-grid" style="--n:3">')
     .replace(/(<a data-lang="(\w+)" lang="\w+" hreflang="\w+") href="[^"]*">/g,
       (_, open, l) => `${open} href="/${l}/${slug}"${l === lang ? ' class="on"' : ""}>`)
     .replace('<a class="back" id="back" href="/"', `<a class="back" id="back" href="/${lang}/"`)
@@ -482,7 +488,7 @@ function sitemap() {
     const x = [...PROPERTIES, ...SHARED.CARS].find(i => i.slug === slug);
     return (x ? x.photos : slug ? [] : PROPERTIES.map(i => i.photos[0])).filter(u => u.startsWith("/photos/"));
   };
-  const pages = ["", ...PROPERTIES.map(p => p.slug), ...SHARED.CARS.map(c => c.slug), SHARED.GUIDE.slug];
+  const pages = ["", ...PROPERTIES.map(p => p.slug), ...(SHARED.CARS_ON ? SHARED.CARS.map(c => c.slug) : []), SHARED.GUIDE.slug];
   const urls = pages.flatMap(slug => LANGS.map(lang => [
     `<url><loc>${PUBLIC_URL}/${lang}/${slug}</loc>`,
     ...LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="${PUBLIC_URL}/${l}/${slug}"/>`),
@@ -516,6 +522,7 @@ http.createServer((req, res) => {
     if ((m = url.pathname.match(/^\/(sq|de|en)\/([\w-]+)\/?$/))) {
       const p = SHARED.bySlug(m[2]);
       if (m[2] === SHARED.GUIDE.slug) return url.pathname.endsWith("/") ? redirect(res, 301, `/${m[1]}/${m[2]}`) : send(res, 200, renderPage(m[1], null, "guide"), HTML, PAGE_CACHE);
+      if (!p && !SHARED.CARS_ON && SHARED.CARS.some(c => c.slug === m[2])) return redirect(res, 301, `/${m[1]}/`);
       if (p) return url.pathname.endsWith("/") ? redirect(res, 301, `/${m[1]}/${p.slug}`) : send(res, 200, renderPage(m[1], p), HTML, PAGE_CACHE);
     }
     // our own photos (resized copies), cached by browsers for 30 days

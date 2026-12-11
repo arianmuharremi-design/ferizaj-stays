@@ -400,7 +400,7 @@ body{background:#fffdfa}
 /* why book direct */
 .why{padding:0 0 30px}
 .why-title{font-size:clamp(26px,3vw,36px);text-align:center;margin-bottom:30px}
-.why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.why-grid{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:18px}
 .why-item{background:var(--soft);border-radius:18px;padding:24px 22px}
 .why-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#fff;color:var(--accent);font-weight:700;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
 .why-item b{display:block;font-size:17px}
@@ -466,6 +466,7 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
 @media (max-width:1000px){
   .split.stack .grid{grid-template-columns:1fr 1fr}
   .why-grid{grid-template-columns:1fr 1fr}
+  .why-grid[style*="--n:3"]{grid-template-columns:1fr}
 }
 @media (max-width:860px){
   .search{border-radius:18px;padding:0}

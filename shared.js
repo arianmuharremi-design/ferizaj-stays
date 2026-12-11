@@ -4,6 +4,7 @@
 (function (root) {
 
 const MAPS_ON = true;                   // maps on the home page and apartment pages
+const CARS_ON = false;                  // rent-a-car on the site (false = hidden for now; set true to bring it back)
 const HOST_WHATSAPP = "38349947897";    // +383 49 947 897 — digits only, with country code
 const DEPOSIT_PCT = 30;                 // % of the total paid after the host confirms; the rest on arrival
 const CLEANING_FEE = 0;                 // € per stay (0 = no cleaning fee)
@@ -53,7 +54,7 @@ const FAQ = [
     a: { en:"Yes, parking is free at all three apartments: a reserved space in the building's garage at Arch Point, and in front of the building at Intercon and Dream Palace.",
          sq:"Po, parkimi është falas te të tri apartamentet: vend i rezervuar në garazhin e ndërtesës te Arch Point, dhe para ndërtesës te Intercon dhe Dream Palace.",
          de:"Ja, Parken ist bei allen drei Wohnungen kostenlos: ein reservierter Platz in der Tiefgarage bei Arch Point, vor dem Gebäude bei Intercon und Dream Palace." } },
-  { q: { en:"Can you pick me up at Prishtina Airport, or rent me a car?", sq:"A mund të më merrni në aeroportin e Prishtinës ose të më jepni makinë me qira?", de:"Können Sie mich am Flughafen Prishtina abholen oder mir ein Auto vermieten?" },
+  { cars: true, q: { en:"Can you pick me up at Prishtina Airport, or rent me a car?", sq:"A mund të më merrni në aeroportin e Prishtinës ose të më jepni makinë me qira?", de:"Können Sie mich am Flughafen Prishtina abholen oder mir ein Auto vermieten?" },
     a: { en:"Yes. We rent automatic VW Golf 6 and Golf 7 cars and a family van for 8–9 people. Pick-up in Ferizaj is free; we can also meet you at Prishtina Airport for a fee — just ask.",
          sq:"Po. Japim me qira VW Golf 6 dhe Golf 7 automatike dhe një furgon familjar për 8–9 persona. Marrja në Ferizaj është falas; mund t'ju presim edhe në aeroportin e Prishtinës me pagesë – vetëm na pyetni.",
          de:"Ja. Wir vermieten automatische VW Golf 6 und Golf 7 sowie einen Familienvan für 8–9 Personen. Die Übergabe in Ferizaj ist kostenlos; gegen Aufpreis treffen wir Sie auch am Flughafen Prishtina – fragen Sie einfach." } },
@@ -680,7 +681,7 @@ const SQ_DOWS = ["Hë","Ma","Më","En","Pr","Sh","Di"];
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ITEMS = [...PROPERTIES, ...CARS];
-const bySlug = slug => ITEMS.find(p => p.slug === slug);
+const bySlug = slug => ITEMS.find(p => p.slug === slug && (CARS_ON || p.kind !== "car"));
 const byId = id => ITEMS.find(p => p.id === id);
 
 /* Helpers and page templates for one language */
@@ -694,7 +695,7 @@ function make(lang) {
     if (!r) return `${p.name} – ${t("photo")} ${p.photos.indexOf(u) + 1}`;
     return `${p.name}, Ferizaj – ${room(r.name)}${r.photos.length > 1 ? `, ${t("photo")} ${r.photos.indexOf(u) + 1}` : ""}`;
   };
-  const faqHTML = () => FAQ.map(f => `<details class="faq"><summary>${esc(tr(f.q))}</summary><p>${esc(tr(f.a))}</p></details>`).join("");
+  const faqHTML = () => FAQ.filter(f => CARS_ON || !f.cars).map(f => `<details class="faq"><summary>${esc(tr(f.q))}</summary><p>${esc(tr(f.a))}</p></details>`).join("");
   // "Photo tour" on the apartment page: one card per room (its first photo, name, details)
   const tourHTML = p => !p.rooms ? "" : `
     <section class="sec tour"><h2>${t("photoTour")}</h2>
@@ -783,11 +784,11 @@ function make(lang) {
         <div class="cal" id="cal"></div>
         <div class="guests"><div><b>${t("guestsLbl")}</b><div class="meta" style="margin:0">${t("max")} ${p.guests}</div></div>
           <div class="step"><button id="gMinus" aria-label="−">−</button><span id="gNum">1</span><button id="gPlus" aria-label="+">+</button></div></div>
-        <label class="addcar"><input type="checkbox" id="pkgOn"> <span>🚗 ${t("addCar")}</span></label>
+        ${CARS_ON ? `<label class="addcar"><input type="checkbox" id="pkgOn"> <span>🚗 ${t("addCar")}</span></label>
         <div class="pkg" id="pkg" hidden>
           <label><b>${t("pkgCar")}</b><select id="pkgCar">${CARS.map(c => `<option value="${c.id}">${esc(tr(c.name))} — €${c.price} ${t("perDay")}</option>`).join("")}</select></label>
           <label><b>${t("place")}</b><select id="pkgPlace"><option value="ferizaj">${t("placeFerizaj")}</option><option value="airport">${t("placeAirport")}</option></select></label>
-        </div>
+        </div>` : ""}
         <div class="breakdown" id="breakdown"></div>
         <button class="btn" id="reserve" disabled>${t("selectDates")}</button>
         <div class="form" id="form">
@@ -895,7 +896,7 @@ function make(lang) {
   return { lang, t, tr, room, photoAlt, faqHTML, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
 }
 
-const SHARED = { applyPrices, nightPrices, savePct, webPrice, FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
+const SHARED = { CARS_ON, applyPrices, nightPrices, savePct, webPrice, FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
 if (typeof module !== "undefined" && module.exports) module.exports = SHARED;
 else { root.SHARED = SHARED; if (root.PRICES) applyPrices(root.PRICES); }
 
