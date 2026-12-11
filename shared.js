@@ -59,6 +59,18 @@ const REVIEWS = [
     q: { en:"It’s definitely worth staying, even just for the view! The house was spotless and had all the amenities.",
          sq:"Ia vlen patjetër të qëndrosh, qoftë edhe vetëm për pamjen! Shtëpia ishte e pastër si drita dhe kishte gjithçka që nevojitet.",
          de:"Ein Aufenthalt lohnt sich auf jeden Fall, allein schon wegen der Aussicht! Die Wohnung war makellos und hatte alles, was man braucht." } },
+  { apt: "centrum", when: "2026-06", from: { en:"Switzerland", sq:"Zvicër", de:"Schweiz" },
+    q: { en:"The place was very clean, exactly as in the pictures, and perfectly located. We felt completely comfortable and will definitely come back the next time we travel to Ferizaj.",
+         sq:"Vendi ishte shumë i pastër, saktësisht si në foto, dhe me vendndodhje perfekte. U ndjemë plotësisht rehat dhe do të kthehemi patjetër herën tjetër që vijmë në Ferizaj.",
+         de:"Die Wohnung war sehr sauber, genau wie auf den Bildern, und perfekt gelegen. Wir haben uns rundum wohlgefühlt und kommen beim nächsten Besuch in Ferizaj bestimmt wieder." } },
+  { apt: "mountain-view", when: "2024-09", from: { en:"Switzerland", sq:"Zvicër", de:"Schweiz" },
+    q: { en:"It was a very clean and nice place to stay. I felt very comfortable. Check-in and check-out times were flexible. Happy to come back!",
+         sq:"Ishte një vend shumë i pastër dhe i bukur për të qëndruar. U ndjeva shumë rehat. Oraret e hyrjes dhe daljes ishin fleksibile. Me kënaqësi do të kthehem!",
+         de:"Eine sehr saubere und schöne Unterkunft. Ich habe mich sehr wohlgefühlt. Die Check-in- und Check-out-Zeiten waren flexibel. Gerne wieder!" } },
+  { apt: "centrum", when: "2026-05", from: null,
+    q: { en:"The location is central — the Old Town and The Village, with shops, cafés and very good restaurants, are only a few minutes away on foot. We felt very comfortable from minute one.",
+         sq:"Vendndodhja është qendrore – qyteti i vjetër dhe The Village, me dyqane, kafene dhe restorante shumë të mira, janë vetëm disa minuta në këmbë. U ndjemë shumë rehat që nga minuta e parë.",
+         de:"Die Lage ist zentral – die Altstadt und The Village mit Geschäften, Cafés und sehr guten Restaurants sind nur wenige Gehminuten entfernt. Wir haben uns von der ersten Minute an sehr wohlgefühlt." } },
 ];
 
 const FAQ = [
