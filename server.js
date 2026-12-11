@@ -392,7 +392,7 @@ function renderPage(lang, p, page = "home") {
   const image = abs((p && p.photos.length ? p : PROPERTIES[0]).photos[0]);
   const prices = PROPERTIES.map(x => x.price);
   const business = {
-    "@type": "LodgingBusiness", name: "Ferizaj Stays", url: `${PUBLIC_URL}/${lang}/`,
+    "@type": "LodgingBusiness", name: "Ferizaj Stays", url: `${PUBLIC_URL}/${lang}/`, logo: `${PUBLIC_URL}/brand/logo-mark-512.png`,
     telephone: "+383 49 947 897", priceRange: `€${Math.min(...prices)}–€${Math.max(...prices)}`,
     image: PROPERTIES.map(x => abs(x.photos[0])),
     address: { "@type": "PostalAddress", addressLocality: "Ferizaj", addressCountry: "XK" },
@@ -530,6 +530,14 @@ http.createServer((req, res) => {
       const file = path.join(ROOT, "photos", m[1], m[2]);
       if (fs.existsSync(file)) {
         res.writeHead(200, { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=2592000" });
+        return fs.createReadStream(file).pipe(res);
+      }
+    }
+    // logo files (brand/)
+    if ((m = url.pathname.match(/^\/brand\/([a-z0-9-]+\.(svg|png))$/))) {
+      const file = path.join(ROOT, "brand", m[1]);
+      if (fs.existsSync(file)) {
+        res.writeHead(200, { "Content-Type": m[2] === "svg" ? "image/svg+xml" : "image/png", "Cache-Control": "public, max-age=604800" });
         return fs.createReadStream(file).pipe(res);
       }
     }

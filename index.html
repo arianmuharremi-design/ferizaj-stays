@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--SEO:START--><title>Ferizaj Stays</title>
 <meta name="description" content=""><!--SEO:END-->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23b4532a%22/%3E%3Cpath d=%22M8 16l8-7 8 7v8h-5v-5h-6v5H8z%22 fill=%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#b4532a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
@@ -40,6 +42,11 @@ header{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .25s
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:none;padding:0 28px}
 .logo{font-family:var(--serif);font-size:25px;font-weight:400;color:#fff;text-decoration:none;letter-spacing:-.01em}
 .logo span{color:#f0a37f}
+.logo{display:inline-flex;align-items:center;gap:10px}
+.logo-mark{width:36px;height:36px;flex:none}
+footer .logo-mark{width:40px;height:40px}
+.logo-txt{font-weight:400}
+@media (max-width:860px){.logo{font-size:22px;gap:8px}.logo-mark{width:30px;height:30px}}
 nav a{color:rgba(255,255,255,.85);text-decoration:none;margin-left:24px;font-size:15px;font-weight:500}
 nav a:hover{color:#fff}
 .right{display:flex;align-items:center;gap:14px}
@@ -487,7 +494,7 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
 <body>
 
 <header id="top"><div class="wrap">
-  <a class="logo" href="/">Ferizaj<span>Stays</span></a>
+  <a class="logo" href="/"><img class="logo-mark" src="/brand/logo-mark.svg" alt="" width="36" height="36"><b class="logo-txt">Ferizaj<span>Stays</span></b></a>
   <div class="right">
     <nav><a href="#stays" data-i18n="navStays">Apartments</a><a href="#cars" data-i18n="carsNav">Rent a car</a><a href="#about" data-i18n="navAbout">About</a><a href="/en/things-to-do" id="navGuide" data-i18n="navGuide">Things to do</a><a href="#contact" data-i18n="navContact">Contact</a></nav>
     <a class="phone" href="https://wa.me/38349947897" target="_blank" rel="noopener" aria-label="WhatsApp +383 49 947 897"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg><span>+383 49 947 897</span></a>
@@ -596,7 +603,7 @@ footer .wrap{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;align-ite
 </section>
 
 <footer id="contact"><div class="wrap">
-  <div class="fcol fbrand"><a class="logo" href="/">Ferizaj<span>Stays</span></a><p data-i18n="footAbout">Three apartments in Ferizaj, Kosovo — booked directly with your host.</p></div>
+  <div class="fcol fbrand"><a class="logo" href="/"><img class="logo-mark" src="/brand/logo-mark.svg" alt="" width="36" height="36"><b class="logo-txt">Ferizaj<span>Stays</span></b></a><p data-i18n="footAbout">Three apartments in Ferizaj, Kosovo — booked directly with your host.</p></div>
   <div class="fcol"><b data-i18n="footStay">Stay</b><a href="#stays" data-i18n="ourApts">Our apartments</a><a href="#cars" data-i18n="carsTitle">Rent a car</a><a id="footGuide" href="/en/things-to-do" data-i18n="navGuide">Things to do</a></div>
   <div class="fcol"><b data-i18n="footHelp">Contact</b><span data-i18n="phone">WhatsApp / phone</span><a href="https://wa.me/38349947897">+383 49 947 897</a><a href="tel:+38344868916">+383 44 868 916</a></div>
   <div class="fcopy">© 2026 Ferizaj Stays · Ferizaj, Kosovo</div>
