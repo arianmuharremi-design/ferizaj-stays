@@ -520,6 +520,8 @@ http.createServer((req, res) => {
     if ((m = url.pathname.match(/^\/(sq|de|en)$/))) return redirect(res, 301, `/${m[1]}/`);
     if ((m = url.pathname.match(/^\/(sq|de|en)\/$/))) return send(res, 200, renderPage(m[1]), HTML, PAGE_CACHE);
     if ((m = url.pathname.match(/^\/(sq|de|en)\/([\w-]+)\/?$/))) {
+      const OLD = { "arch-point": "centrum", "intercon": "panorama", "dream-palace": "mountain-view" };   // renamed Dec 2026
+      if (OLD[m[2]]) return redirect(res, 301, `/${m[1]}/${OLD[m[2]]}`);
       const p = SHARED.bySlug(m[2]);
       if (m[2] === SHARED.GUIDE.slug) return url.pathname.endsWith("/") ? redirect(res, 301, `/${m[1]}/${m[2]}`) : send(res, 200, renderPage(m[1], null, "guide"), HTML, PAGE_CACHE);
       if (!p && !SHARED.CARS_ON && SHARED.CARS.some(c => c.slug === m[2])) return redirect(res, 301, `/${m[1]}/`);

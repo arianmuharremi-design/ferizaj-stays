@@ -3,15 +3,15 @@
   "refreshMinutes": 15,
   "listings": {
     "centre-one-bedroom": {
-      "name": "Arch Point",
+      "name": "Centrum",
       "airbnbIcal": ""
     },
     "cozy-two-bedroom": {
-      "name": "Intercon",
+      "name": "Panorama",
       "airbnbIcal": ""
     },
     "modern-one-bedroom": {
-      "name": "Dream Palace",
+      "name": "Mountain View",
       "airbnbIcal": ""
     }
   }

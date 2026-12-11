@@ -35,9 +35,9 @@ const A = {
 /* Questions guests ask (home page; also given to Google as FAQ data) */
 const FAQ = [
   { q: { en:"Where in Ferizaj are the apartments?", sq:"Ku ndodhen apartamentet në Ferizaj?", de:"Wo in Ferizaj liegen die Wohnungen?" },
-    a: { en:"Arch Point is in the city centre, a few minutes' walk from the square and The Village shopping centre. Intercon is about a 7-minute walk (500 m) from The Village. Dream Palace is about 15 minutes on foot (3 minutes by car) from the centre.",
-         sq:"Arch Point është në qendër të qytetit, disa minuta në këmbë nga sheshi dhe qendra tregtare The Village. Intercon është rreth 7 minuta në këmbë (500 m) nga The Village. Dream Palace është rreth 15 minuta në këmbë (3 minuta me makinë) nga qendra.",
-         de:"Arch Point liegt im Stadtzentrum, wenige Gehminuten vom Platz und dem Einkaufszentrum The Village. Intercon ist etwa 7 Gehminuten (500 m) von The Village entfernt. Dream Palace liegt ca. 15 Gehminuten (3 Minuten mit dem Auto) vom Zentrum." } },
+    a: { en:"Centrum is in the city centre, a few minutes' walk from the square and The Village shopping centre. Panorama is about a 7-minute walk (500 m) from The Village. Mountain View is about 15 minutes on foot (3 minutes by car) from the centre.",
+         sq:"Centrum është në qendër të qytetit, disa minuta në këmbë nga sheshi dhe qendra tregtare The Village. Panorama është rreth 7 minuta në këmbë (500 m) nga The Village. Mountain View është rreth 15 minuta në këmbë (3 minuta me makinë) nga qendra.",
+         de:"Centrum liegt im Stadtzentrum, wenige Gehminuten vom Platz und dem Einkaufszentrum The Village. Panorama ist etwa 7 Gehminuten (500 m) von The Village entfernt. Mountain View liegt ca. 15 Gehminuten (3 Minuten mit dem Auto) vom Zentrum." } },
   { q: { en:"How do I book, and how do I pay?", sq:"Si rezervoj dhe si paguaj?", de:"Wie buche und bezahle ich?" },
     a: { en:"Choose your dates and send a request — you pay nothing yet. Arian confirms within the hour. Then you pay a 30% deposit by bank transfer or Western Union; the rest is paid on arrival, in cash or by transfer.",
          sq:"Zgjidhni datat dhe dërgoni kërkesën – nuk paguani asgjë ende. Ariani konfirmon brenda orës. Pastaj paguani 30% kapar me transfer bankar ose Western Union; pjesa tjetër paguhet në mbërritje, me para në dorë ose me transfer.",
@@ -51,9 +51,9 @@ const FAQ = [
          sq:"Hyrja është nga ora 15:00 dhe dalja deri në ora 11:00. Ju presim personalisht kur mbërrini.",
          de:"Check-in ab 15:00, Check-out bis 11:00. Wir empfangen Sie persönlich bei der Ankunft." } },
   { q: { en:"Is there parking?", sq:"A ka parking?", de:"Gibt es Parkplätze?" },
-    a: { en:"Yes, parking is free at all three apartments: a reserved space in the building's garage at Arch Point, and in front of the building at Intercon and Dream Palace.",
-         sq:"Po, parkimi është falas te të tri apartamentet: vend i rezervuar në garazhin e ndërtesës te Arch Point, dhe para ndërtesës te Intercon dhe Dream Palace.",
-         de:"Ja, Parken ist bei allen drei Wohnungen kostenlos: ein reservierter Platz in der Tiefgarage bei Arch Point, vor dem Gebäude bei Intercon und Dream Palace." } },
+    a: { en:"Yes, parking is free at all three apartments: a reserved space in the building's garage at Centrum, and in front of the building at Panorama and Mountain View.",
+         sq:"Po, parkimi është falas te të tri apartamentet: vend i rezervuar në garazhin e ndërtesës te Centrum, dhe para ndërtesës te Panorama dhe Mountain View.",
+         de:"Ja, Parken ist bei allen drei Wohnungen kostenlos: ein reservierter Platz in der Tiefgarage bei Centrum, vor dem Gebäude bei Panorama und Mountain View." } },
   { cars: true, q: { en:"Can you pick me up at Prishtina Airport, or rent me a car?", sq:"A mund të më merrni në aeroportin e Prishtinës ose të më jepni makinë me qira?", de:"Können Sie mich am Flughafen Prishtina abholen oder mir ein Auto vermieten?" },
     a: { en:"Yes. We rent automatic VW Golf 6 and Golf 7 cars and a family van for 8–9 people. Pick-up in Ferizaj is free; we can also meet you at Prishtina Airport for a fee — just ask.",
          sq:"Po. Japim me qira VW Golf 6 dhe Golf 7 automatike dhe një furgon familjar për 8–9 persona. Marrja në Ferizaj është falas; mund t'ju presim edhe në aeroportin e Prishtinës me pagesë – vetëm na pyetni.",
@@ -115,10 +115,10 @@ const small = u => u.startsWith("/photos/") ? u.replace(/.jpg$/, "-sm.jpg") : u;
 const PROPERTIES = [
   {
     id: "centre-one-bedroom",   // internal id (calendar links, bookings) — don't change
-    slug: "arch-point",
-    building: { floor: 4, floors: 12, year: 2020, lifts: 2, bigLifts: true, parking: "garage", stepFree: true, ac: "living" },
+    slug: "centrum",
+    building: { name: "Arch Point", floor: 4, floors: 12, year: 2020, lifts: 2, bigLifts: true, parking: "garage", stepFree: true, ac: "living" },
     lat: 42.371094, lng: 21.153847,   // map position (from Google Maps)
-    name: "Arch Point",
+    name: "Centrum",
     subtitle: { en:"one-bedroom in the heart of Ferizaj", sq:"apartament me një dhomë gjumi në zemër të Ferizajt", de:"Wohnung mit Schlafzimmer im Herzen von Ferizaj" },
     guests: 3, bedrooms: 1, beds: 2, baths: 1,
     price: 35,  // € per night
@@ -153,11 +153,11 @@ const PROPERTIES = [
   },
   {
     id: "cozy-two-bedroom",
-    slug: "intercon",
-    building: { floor: 12, floors: 14, lifts: 2, parking: "front", ac: "yes", cot: true },
+    slug: "panorama",
+    building: { name: "Intercon", floor: 12, floors: 14, lifts: 2, parking: "front", ac: "yes", cot: true },
     whereText: { en:"Residential area on the west side of Ferizaj: about a 7-minute walk (500 m) to The Village Shopping & Fun; the city centre is about 15 minutes on foot or 3 minutes by car.", sq:"Zonë banimi në pjesën perëndimore të Ferizajt: rreth 7 minuta në këmbë (500 m) deri te The Village Shopping & Fun; qendra e qytetit rreth 15 minuta në këmbë ose 3 minuta me makinë.", de:"Wohngebiet im Westen von Ferizaj: ca. 7 Gehminuten (500 m) bis zum The Village Shopping & Fun; ins Stadtzentrum ca. 15 Minuten zu Fuß oder 3 Minuten mit dem Auto." },
     lat: 42.371465, lng: 21.139560,   // map position (from Google Maps)
-    name: "Intercon",
+    name: "Panorama",
     subtitle: { en:"sunny 2-bedroom flat with city view", sq:"apartament me diell me dy dhoma gjumi dhe pamje nga qyteti", de:"sonnige Wohnung mit zwei Schlafzimmern und Stadtblick" },
     guests: 5, bedrooms: 2, beds: 4, baths: 1,
     minNights: 3,   // minimum stay (as on Airbnb)
@@ -205,11 +205,11 @@ const PROPERTIES = [
   },
   {
     id: "modern-one-bedroom",
-    slug: "dream-palace",
-    building: { floor: 3, floors: 13, lifts: 2, parking: "front", ac: "yes" },
+    slug: "mountain-view",
+    building: { name: "Dream Palace", floor: 3, floors: 13, lifts: 2, parking: "front", ac: "yes" },
     whereText: { en:"Quiet residential area on the west side of Ferizaj, about a 15-minute walk (3 minutes by car) to the city centre and The Village shopping centre.", sq:"Zonë e qetë banimi në pjesën perëndimore të Ferizajt, rreth 15 minuta në këmbë (3 minuta me makinë) deri në qendër të qytetit dhe në qendrën tregtare Village.", de:"Ruhiges Wohngebiet im Westen von Ferizaj, ca. 15 Gehminuten (3 Minuten mit dem Auto) bis zum Stadtzentrum und zum Einkaufszentrum Village." },
     lat: 42.370497, lng: 21.137826,   // map position (from Google Maps)
-    name: "Dream Palace",
+    name: "Mountain View",
     subtitle: { en:"modern 1-bedroom with balcony", sq:"apartament modern me një dhomë gjumi dhe ballkon", de:"moderne Wohnung mit Schlafzimmer und Balkon" },
     guests: 3, bedrooms: 1, beds: 2, baths: 1,
     price: 36,  // € per night
@@ -247,7 +247,7 @@ const PROPERTIES = [
 const T = {
   en: {
     avMin:n => `Min. ${n} nights`, minNote:n => `minimum stay ${n} nights`, errMin:n => `The minimum stay for this apartment is ${n} nights.`,
-    bTitle:"The building", rTitle:"House rules",
+    bTitle:"The building", bName: n => `In the ${n} building`, rTitle:"House rules",
     bFloor:(f, of, y) => `${(n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1:"st",2:"nd",3:"rd"}[n % 10] || "th")))(f)} floor of ${of}${y ? ` · modern building from ${y}` : ""}`,
     bLifts:(n, big) => `${n} lifts${big ? ", room for prams and large suitcases" : ""}`,
     bGarage:"Free parking in the basement garage, reserved for guests", bFront:"Free parking in front of the building",
@@ -273,7 +273,7 @@ const T = {
     heroText:"Three apartments run by a Superhost with 5 years of hosting. Book directly with us and skip the platform fees.",
     badgeRating:"★ 4.87 from 108 reviews", badgeReply:"Replies within an hour",
     ourApts:"Our apartments", aboutTitle:"Hosted by Arian",
-    aboutP1:"I've hosted guests in Ferizaj for five years, together with my co-hosts Trim, Vlorë and Vjollca. All three are on quiet streets: Arch Point a few minutes' walk from the city square and The Village, Intercon and Dream Palace about 15 minutes' walk away.",
+    aboutP1:"I've hosted guests in Ferizaj for five years, together with my co-hosts Trim, Vlorë and Vjollca. All three are on quiet streets: Centrum a few minutes' walk from the city square and The Village, Panorama and Mountain View about 15 minutes' walk away.",
     aboutP2:"Booking here works just like on the big platforms: pick your dates, send a request, and I'll confirm within the hour.",
     fact1:"5 yrs", fact1t:"hosting", fact2t:"response rate", fact3:"4.87", fact3t:"guest rating", fact4:"5–15 min", fact4t:"walk to centre",
     phone:"WhatsApp / phone", back:"← All apartments", photo:"photo",
@@ -297,7 +297,7 @@ const T = {
   },
   sq: {
     avMin:n => `Min. ${n} netë`, minNote:n => `qëndrim minimal ${n} netë`, errMin:n => `Qëndrimi minimal për këtë apartament është ${n} netë.`,
-    bTitle:"Ndërtesa", rTitle:"Rregullat e shtëpisë",
+    bTitle:"Ndërtesa", bName: n => `Në ndërtesën ${n}`, rTitle:"Rregullat e shtëpisë",
     bFloor:(f, of, y) => `Kati ${f} nga ${of}${y ? ` · ndërtesë moderne e vitit ${y}` : ""}`,
     bLifts:(n, big) => `${n} ashensorë${big ? ", me vend për karroca fëmijësh dhe valixhe të mëdha" : ""}`,
     bGarage:"Parking falas në garazhin nëntokësor, i rezervuar për mysafirët", bFront:"Parking falas para ndërtesës",
@@ -323,7 +323,7 @@ const T = {
     heroText:"Tri apartamente të menaxhuara nga një Superhost me 5 vjet përvojë. Rezervoni direkt me ne, pa tarifat e platformave.",
     badgeRating:"★ 4,87 nga 108 vlerësime", badgeReply:"Përgjigjemi brenda një ore",
     ourApts:"Apartamentet tona", aboutTitle:"Ju mirëpret Ariani",
-    aboutP1:"Pres mysafirë në Ferizaj prej pesë vjetësh, së bashku me bashkëmikpritësit Trim, Vlorë dhe Vjollca. Të tria ndodhen në rrugë të qeta: Arch Point pak minuta në këmbë nga sheshi dhe Village, Intercon dhe Dream Palace rreth 15 minuta larg.",
+    aboutP1:"Pres mysafirë në Ferizaj prej pesë vjetësh, së bashku me bashkëmikpritësit Trim, Vlorë dhe Vjollca. Të tria ndodhen në rrugë të qeta: Centrum pak minuta në këmbë nga sheshi dhe Village, Panorama dhe Mountain View rreth 15 minuta larg.",
     aboutP2:"Rezervimi këtu funksionon si në platformat e mëdha: zgjidhni datat, dërgoni kërkesën dhe unë jua konfirmoj brenda një ore.",
     fact1:"5 vjet", fact1t:"mikpritje", fact2t:"shkalla e përgjigjes", fact3:"4,87", fact3t:"vlerësimi i mysafirëve", fact4:"5–15 min", fact4t:"në këmbë deri në qendër",
     phone:"WhatsApp / telefon", back:"← Të gjitha apartamentet", photo:"foto",
@@ -347,7 +347,7 @@ const T = {
   },
   de: {
     avMin:n => `Mind. ${n} Nächte`, minNote:n => `Mindestaufenthalt ${n} Nächte`, errMin:n => `Der Mindestaufenthalt für diese Wohnung beträgt ${n} Nächte.`,
-    bTitle:"Das Gebäude", rTitle:"Hausregeln",
+    bTitle:"Das Gebäude", bName: n => `Im Gebäude ${n}`, rTitle:"Hausregeln",
     bFloor:(f, of, y) => `${f}. Stock von ${of}${y ? ` · modernes Gebäude von ${y}` : ""}`,
     bLifts:(n, big) => `${n} Aufzüge${big ? ", Platz für Kinderwagen und große Koffer" : ""}`,
     bGarage:"Kostenloser Parkplatz in der Tiefgarage, reserviert für Gäste", bFront:"Kostenloses Parken vor dem Gebäude",
@@ -373,7 +373,7 @@ const T = {
     heroText:"Drei Wohnungen, betreut von einem Superhost mit 5 Jahren Erfahrung. Buchen Sie direkt bei uns – ohne Plattformgebühren.",
     badgeRating:"★ 4,87 aus 108 Bewertungen", badgeReply:"Antwort innerhalb einer Stunde",
     ourApts:"Unsere Wohnungen", aboutTitle:"Ihr Gastgeber: Arian",
-    aboutP1:"Seit fünf Jahren empfange ich Gäste in Ferizaj, zusammen mit meinen Co-Gastgebern Trim, Vlorë und Vjollca. Alle drei liegen in ruhigen Straßen: Arch Point wenige Gehminuten vom Stadtplatz und dem Village, Intercon und Dream Palace ca. 15 Gehminuten entfernt.",
+    aboutP1:"Seit fünf Jahren empfange ich Gäste in Ferizaj, zusammen mit meinen Co-Gastgebern Trim, Vlorë und Vjollca. Alle drei liegen in ruhigen Straßen: Centrum wenige Gehminuten vom Stadtplatz und dem Village, Panorama und Mountain View ca. 15 Gehminuten entfernt.",
     aboutP2:"Die Buchung funktioniert wie auf den großen Plattformen: Daten wählen, Anfrage senden – ich bestätige innerhalb einer Stunde.",
     fact1:"5 Jahre", fact1t:"Gastgeber", fact2t:"Antwortrate", fact3:"4,87", fact3t:"Gästebewertung", fact4:"5–15 Min.", fact4t:"zu Fuß ins Zentrum",
     phone:"WhatsApp / Telefon", back:"← Alle Wohnungen", photo:"Foto",
@@ -689,7 +689,7 @@ function make(lang) {
   const t = k => T[lang][k] ?? T.en[k];
   const tr = o => typeof o === "string" ? o : (o[lang] ?? o.en);
   const room = name => (ROOM_T[name] && ROOM_T[name][lang]) || name;
-  // "Arch Point – Living room" (from the photo tour), else "Arch Point – photo 3"
+  // "Centrum – Living room" (from the photo tour), else "Centrum – photo 3"
   const photoAlt = (p, u) => {
     const r = (p.rooms || []).find(r => r.photos.includes(u));
     if (!r) return `${p.name} – ${t("photo")} ${p.photos.indexOf(u) + 1}`;
@@ -761,6 +761,7 @@ function make(lang) {
           ${Object.entries(p.scores).map(([k,v]) => `<div><b>${num(v,1,1)}</b>${T[lang].scores[k]}</div>`).join("")}
         </div></div>
         ${p.building ? (() => { const b = p.building, L = T[lang]; const rows = [
+            b.name ? ["📍", L.bName(b.name)] : null,
             ["🏢", L.bFloor(b.floor, b.floors, b.year)],
             b.lifts ? ["🛗", L.bLifts(b.lifts, b.bigLifts)] : null,
             ["🅿️", b.parking === "garage" ? L.bGarage : L.bFront],
@@ -806,7 +807,7 @@ function make(lang) {
 
   const guideHTML = () => `
     <section class="guide-hero${GUIDE.photo ? " has-photo" : ""}">${GUIDE.photo ? `
-      <img class="gh-img" src="${GUIDE.photo.src}" srcset="${small(GUIDE.photo.src)} 800w, ${GUIDE.photo.src} 1600w" sizes="100vw" alt="${GUIDE.photo.alt || "Arch Point"}" fetchpriority="high">
+      <img class="gh-img" src="${GUIDE.photo.src}" srcset="${small(GUIDE.photo.src)} 800w, ${GUIDE.photo.src} 1600w" sizes="100vw" alt="${GUIDE.photo.alt || "Centrum"}" fetchpriority="high">
       ${GUIDE.photo.author ? `<div class="gh-credit">Photo: <a href="${GUIDE.photo.source}" target="_blank" rel="noopener">${GUIDE.photo.author}</a>, <a href="${GUIDE.photo.licenceUrl}" target="_blank" rel="noopener license">${GUIDE.photo.licence}</a>, Wikimedia Commons</div>` : ""}` : ""}
       <div class="wrap">
       <a class="back" href="/${lang}/">${t("backHome")}</a>
