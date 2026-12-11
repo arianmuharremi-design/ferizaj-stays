@@ -55,19 +55,70 @@ a{color:var(--accent)}
 .sync .err{color:var(--bad)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;display:none}
 @media(max-width:700px){.side{grid-template-columns:1fr}}
+.phead{display:flex;justify-content:space-between;align-items:center;margin:22px 0 6px}
+#pricesView .panel{margin-top:16px}
+.fees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.calc{margin-top:14px;font-size:14px}
+.calc summary{cursor:pointer;color:var(--accent);font-weight:500}
+.calc .btn{margin-top:10px}
+.apt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preview{margin-top:10px;background:var(--bg);border-radius:8px;padding:10px 12px;font-size:14px}
+.preview b{color:var(--ok)}
+.ranges{margin-top:14px}
+.range{display:grid;grid-template-columns:1fr 1fr 110px auto;gap:8px;align-items:end;margin-top:8px}
+.range .web{font-size:12px;color:var(--muted);grid-column:1 / -1;margin-top:-2px}
+.savebar{position:sticky;bottom:0;background:var(--bg);padding:14px 0 22px;display:flex;align-items:center;gap:14px;margin-top:8px}
+.savebar .btn{padding:11px 26px}
+@media(max-width:700px){.fees{grid-template-columns:1fr}.range{grid-template-columns:1fr 1fr}.apt-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <h1>Ferizaj<span>Stays</span> · Host</h1>
-  <span style="font-size:14px"><span id="me" class="apt"></span> · <a href="/">View site →</a></span>
+  <span style="font-size:14px"><span id="me" class="apt"></span> · <a href="#" id="viewToggle">💶 Prices</a> · <a href="/">View site →</a></span>
 </div></header>
 
-<main class="wrap">
+<main class="wrap" id="pricesView" hidden>
+  <div class="phead">
+    <h2 style="margin:0">Prices</h2>
+    <a href="#" id="backToBookings">← Bookings</a>
+  </div>
+  <p class="apt" id="pSaved"></p>
+
+  <section class="panel">
+    <h2>How the website price is worked out</h2>
+    <p class="apt">Enter the nightly price you set in Airbnb. The website takes what the guest pays on Airbnb and takes off part of Airbnb's fees, so guests pay less and you still earn more than on Airbnb.</p>
+    <div class="fees">
+      <label>Airbnb guest fee %<input type="number" step="0.1" min="0" max="40" id="fGuest"></label>
+      <label>Airbnb host fee %<input type="number" step="0.1" min="0" max="40" id="fHost"></label>
+      <label>Share of the fees you keep %<input type="number" step="1" min="0" max="100" id="fKeep"></label>
+    </div>
+    <details class="calc"><summary>Not sure about the fees? Work them out from one Airbnb price</summary>
+      <p class="apt">In the Airbnb app open a listing → Pricing. Type the three numbers it shows for one night:</p>
+      <div class="fees">
+        <label>Your nightly price<input type="number" id="cP" placeholder="40"></label>
+        <label>Guest price (before taxes)<input type="number" step="0.01" id="cG" placeholder="45.68"></label>
+        <label>You earn<input type="number" step="0.01" id="cE" placeholder="38.80"></label>
+      </div>
+      <button class="btn" id="cUse" type="button">Use these fees</button>
+    </details>
+  </section>
+
+  <div id="pListings"></div>
+
+  <section class="panel">
+    <h2>Rental cars · price per day</h2>
+    <div id="pCars" class="fees"></div>
+  </section>
+
+  <div class="savebar"><button class="btn go" id="pSave" type="button">Save prices</button><span class="apt">Live on the website within a minute.</span></div>
+</main>
+
+<main class="wrap" id="bookingsView">
   <div class="tabs" id="tabs"></div>
   <div id="list"></div>
 
-  <div class="side">
+  <div class="side" id="sidePanels">
     <section class="panel">
       <h2>Block dates</h2>
       <p class="apt">For your own use, repairs, or bookings from elsewhere. Blocks are sent to Airbnb too.</p>
@@ -185,7 +236,7 @@ function card(b){
       ${car?`<div><span>Car pick-up</span><br>${b.pickup==="airport"?"Prishtina Airport <span>(fee on request)</span>":"Ferizaj"}</div>`:""}
       ${b.phone?`<div><span>Phone</span><br><a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></div>`:""}
       ${b.email?`<div><span>Email</span><br><a href="mailto:${esc(b.email)}">${esc(b.email)}</a></div>`:""}
-      <div><span>Quoted total</span><br>${b.quotedTotal?`€${esc(b.quotedTotal)}`:"—"} <span>(check price)</span></div>
+      <div><span>Total (website price)</span><br>${b.quotedTotal?`€${esc(b.quotedTotal)}`:"—"}</div>
       ${dep?`<div><span>Deposit (${DEPOSIT_PCT}%)</span><br>€${dep} <span>· rest €${b.quotedTotal-dep} on arrival</span></div>`:""}
     </div>${b.message?`<div class="msg">${esc(b.message)}</div>`:""}`;
   let actions = "";
@@ -228,8 +279,92 @@ $("#syncNow").onclick = async e => { e.target.disabled=true; try{ data = await a
 $("#tgTest").onclick = async e => { e.target.disabled=true; try{ await api("telegram-test",{}); toast("Test message sent to Telegram"); } catch(err){ alert("Telegram: "+err.message); } e.target.disabled=false; };
 $("#bStart").min = $("#bEnd").min = todayIso;
 
+/* ===== Prices page ===== */
+let P = null;
+const rnd = x => Math.round(x * 100) / 100;
+const eur = x => (Math.round(x * 100) / 100).toFixed(2).replace(/\.00$/, "");
+const fees = () => ({ guest: +$("#fGuest").value || 0, host: +$("#fHost").value || 0, keep: +$("#fKeep").value || 0 });
+// same rule as the website (shared.js webPrice)
+const web = (A, f = fees()) => Math.round(A * (1 + f.guest / 100) - A * (f.guest + f.host) / 100 * (1 - f.keep / 100));
+const explain = A => { const f = fees(); if(!A) return "";
+  const g = A * (1 + f.guest / 100), e = A * (1 - f.host / 100), w = web(A);
+  return `Website: <b>€${w}</b> / night · guest pays €${eur(g)} on Airbnb (saves €${eur(g - w)}) · you earn €${w} here vs €${eur(e)} on Airbnb`; };
+
+function renderPrices(){
+  $("#pSaved").textContent = P.saved ? `Last saved ${ago(P.updatedAt)} by ${cap(P.updatedBy)}.` : "Not saved yet — the website still uses the old fixed prices until you press Save.";
+  $("#fGuest").value = P.fees.guest; $("#fHost").value = P.fees.host; $("#fKeep").value = P.fees.keep;
+  $("#pListings").innerHTML = P.listings.map(l => `
+    <section class="panel" data-l="${esc(l.id)}">
+      <h2>${esc(l.name)}</h2>
+      <div class="apt-grid">
+        <label>Airbnb nightly price (€)<input type="number" min="1" step="1" class="pA" value="${l.airbnb}"></label>
+        <label>Minimum nights<input type="number" min="1" max="60" step="1" class="pMin" value="${l.minNights}"></label>
+      </div>
+      <div class="preview pPrev"></div>
+      <div class="ranges">
+        <b style="font-size:14px">Special prices for dates</b> <span class="apt">— e.g. summer or New Year, same as in your Airbnb calendar</span>
+        <div class="pRanges">${l.ranges.map(rangeRow).join("")}</div>
+        <button class="btn pAdd" type="button" style="margin-top:10px">+ Add dates</button>
+      </div>
+    </section>`).join("");
+  $("#pCars").innerHTML = P.cars.map(c => `<label>${esc(c.name)} (€)<input type="number" min="1" step="1" data-car="${esc(c.id)}" value="${c.price}"></label>`).join("");
+  document.querySelectorAll("[data-l] .pAdd").forEach(b => b.onclick = () => { b.previousElementSibling.insertAdjacentHTML("beforeend", rangeRow({ from:"", to:"", price:"" })); refresh(); });
+  refresh();
+}
+function rangeRow(r){
+  return `<div class="range">
+    <label>First night<input type="date" class="rF" value="${r.from}"></label>
+    <label>Last night<input type="date" class="rT" value="${r.to}"></label>
+    <label>Airbnb price (€)<input type="number" min="1" step="1" class="rP" value="${r.price}"></label>
+    <button class="btn no rDel" type="button" title="Remove">✕</button>
+    <div class="web"></div>
+  </div>`;
+}
+// live preview of the website prices
+function refresh(){
+  document.querySelectorAll("[data-l]").forEach(sec => {
+    sec.querySelector(".pPrev").innerHTML = explain(+sec.querySelector(".pA").value);
+    sec.querySelectorAll(".range").forEach(row => {
+      const A = +row.querySelector(".rP").value;
+      row.querySelector(".web").textContent = A ? `Website price for these nights: €${web(A)}` : "";
+      row.querySelector(".rDel").onclick = () => { row.remove(); refresh(); };
+    });
+  });
+}
+document.addEventListener("input", e => { if(e.target.closest("#pricesView")) refresh(); });
+
+$("#cUse").onclick = () => {
+  const p = +$("#cP").value, g = +$("#cG").value, e = +$("#cE").value;
+  if(!p || !g || !e) return alert("Fill in all three numbers.");
+  $("#fGuest").value = rnd((g / p - 1) * 100); $("#fHost").value = rnd((1 - e / p) * 100);
+  refresh(); toast("Fees filled in — press Save prices to use them");
+};
+$("#pSave").onclick = async e => {
+  const body = { fees: fees(), items: {}, cars: {} };
+  document.querySelectorAll("[data-l]").forEach(sec => {
+    body.items[sec.dataset.l] = { airbnb: +sec.querySelector(".pA").value, minNights: +sec.querySelector(".pMin").value || 1,
+      ranges: [...sec.querySelectorAll(".range")].map(r => ({ from: r.querySelector(".rF").value, to: r.querySelector(".rT").value, price: +r.querySelector(".rP").value }))
+        .filter(r => r.from || r.to || r.price) };
+  });
+  document.querySelectorAll("[data-car]").forEach(i => body.cars[i.dataset.car] = +i.value);
+  e.target.disabled = true;
+  try { P = await api("prices", body); renderPrices(); toast("Prices saved — live on the website within a minute"); }
+  catch(err){ alert(err.message); }
+  e.target.disabled = false;
+};
+async function showView(prices){
+  $("#pricesView").hidden = !prices; $("#bookingsView").hidden = prices;
+  document.querySelector(".side").hidden = prices;
+  $("#viewToggle").textContent = prices ? "📋 Bookings" : "💶 Prices";
+  if(prices){ try { P = await api("prices"); renderPrices(); } catch(e){ alert(e.message); } }
+  history.replaceState(null, "", prices ? "#prices" : location.pathname);
+}
+$("#viewToggle").onclick = e => { e.preventDefault(); showView($("#pricesView").hidden); };
+$("#backToBookings").onclick = e => { e.preventDefault(); showView(false); };
+
 load();
-setInterval(load, 60000);   // pick up new requests every minute
+if(location.hash === "#prices") showView(true);
+setInterval(() => { if($("#pricesView").hidden) load(); }, 60000);   // pick up new requests every minute
 </script>
 </body>
 </html>

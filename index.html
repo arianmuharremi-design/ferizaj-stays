@@ -835,13 +835,13 @@ function renderSummary(){
       <div class="total"><span>${t("total")}</span><span>€${state.total}${state.place === "airport" ? " +" : ""}</span></div>`;
     r.disabled=false; r.textContent=t("requestBook");
   } else if(start && end){
-    const n = nightsBetween(start,end), sp = S.stayPrice(p, n);
+    const n = nightsBetween(start,end), sp = S.stayPrice(p, n, start);
     state.total = sp.total; state.nights = n;
     const dep = Math.round(sp.total * S.DEPOSIT_PCT / 100);
     const car = state.pkg.on ? S.byId(state.pkg.car) : null, carTotal = car ? car.price * n : 0;
     state.carTotal = carTotal;
     $("#breakdown").innerHTML = `
-      <div><span>€${p.price} × ${pl(n,"night")}</span><span>€${sp.sub}</span></div>
+      <div><span>${sp.min === sp.max ? `€${sp.min} × ${pl(n,"night")}` : `${pl(n,"night")} (€${sp.min}–€${sp.max})`}</span><span>€${sp.sub}</span></div>
       ${sp.disc ? `<div class="disc"><span>${T[lang][sp.key](sp.pct)}</span><span>−€${sp.disc}</span></div>` : ""}
       ${CLEANING_FEE ? `<div><span>${t("cleaning")}</span><span>€${CLEANING_FEE}</span></div>` : ""}
       <div><span>${t("service")}</span><span>€0</span></div>
@@ -945,7 +945,7 @@ function decorateSearch(){
     badge.textContent = !r.fits ? T[lang].avTooMany(p.guests) : r.longEnough === false ? T[lang].avMin(p.minNights) : r.free ? t("avOk") : t("avNo");
     card.querySelector(".body h3").before(badge);
     if(good){
-      const sp = S.stayPrice(p, nights);
+      const sp = S.stayPrice(p, nights, search.start);
       const line = document.createElement("span"); line.className = "stay";
       line.textContent = T[lang].stayTotal(sp.total, pl(nights,"night")) + (sp.disc ? ` (−${sp.pct}%)` : "");
       card.querySelector(".price").append(line);

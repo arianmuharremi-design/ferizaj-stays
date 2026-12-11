@@ -9,6 +9,7 @@
 //   GET  /admin/api/bookings        all requests + sync status
 //   POST /admin/api/bookings/:id    { status: "confirmed" | "declined" | "pending" }
 //   POST /admin/api/blocks          { listing, start, end, note } — block dates yourself
+//   GET/POST /admin/api/prices      Airbnb prices, special date prices, fees, car prices, minimum nights
 
 const http = require("http");
 const fs = require("fs");
@@ -20,6 +21,7 @@ const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "config.json"), "utf8"
 const PORT = process.env.PORT || CONFIG.port || 8080;
 // On the host, DATA_DIR points at a persistent disk so bookings survive redeploys.
 const BOOKINGS_FILE = path.join(process.env.DATA_DIR || path.join(ROOT, "data"), "bookings.json");
+const PRICES_FILE = path.join(path.dirname(BOOKINGS_FILE), "prices.json");   // saved from the dashboard's Prices page
 const LISTING_IDS = Object.keys(CONFIG.listings);            // apartments (Airbnb sync, calendars)
 const SHARED = require("./shared.js");
 const CAR_IDS = SHARED.CARS.map(c => c.id);                     // rental cars (no Airbnb)
@@ -99,6 +101,67 @@ function requestAlert(b) {
     ``,
     `👉 <a href="${PUBLIC_URL}/admin/">Accept or decline in the dashboard</a>`,
   ].filter(l => l !== null).join("\n");
+}
+
+/* ---------- prices (dashboard → Prices) ---------- */
+function loadPrices() {
+  try { return JSON.parse(fs.readFileSync(PRICES_FILE, "utf8")); } catch { return null; }
+}
+let PRICES = loadPrices();
+SHARED.applyPrices(PRICES);
+
+// checks and cleans what the Prices page sends
+function cleanPrices(body) {
+  const num = (x, lo, hi) => { const n = Number(x); return Number.isFinite(n) && n >= lo && n <= hi ? Math.round(n * 100) / 100 : null; };
+  const f = body && body.fees || {};
+  const fees = { guest: num(f.guest, 0, 40), host: num(f.host, 0, 40), keep: num(f.keep, 0, 100) };
+  if (Object.values(fees).some(x => x === null)) return [null, "Fees must be numbers (Airbnb fees 0–40%, share you keep 0–100%)."];
+  const items = {};
+  for (const id of LISTING_IDS) {
+    const it = (body.items || {})[id] || {};
+    const airbnb = num(it.airbnb, 1, 5000);
+    if (airbnb === null) return [null, `${itemName(id)}: enter the Airbnb nightly price.`];
+    const minNights = Math.round(num(it.minNights, 1, 60) || 1);
+    const ranges = [];
+    for (const r of (it.ranges || []).slice(0, 200)) {
+      const price = num(r.price, 1, 5000);
+      if (!ISO.test(r.from || "") || !ISO.test(r.to || "") || r.from > r.to || price === null)
+        return [null, `${itemName(id)}: check the special prices (dates and price).`];
+      ranges.push({ from: r.from, to: r.to, price });
+    }
+    items[id] = { airbnb, minNights, ranges };
+  }
+  const cars = {};
+  for (const id of CAR_IDS) {
+    const p = num((body.cars || {})[id], 1, 5000);
+    if (p === null) return [null, `${itemName(id)}: enter the price per day.`];
+    cars[id] = p;
+  }
+  return [{ fees, items, cars }, null];
+}
+function savePrices(body, by) {
+  const [clean, err] = cleanPrices(body);
+  if (err) return [400, { error: err }];
+  clean.updatedAt = new Date().toISOString(); clean.updatedBy = by;
+  fs.mkdirSync(path.dirname(PRICES_FILE), { recursive: true });
+  fs.writeFileSync(PRICES_FILE + ".tmp", JSON.stringify(clean, null, 2));
+  fs.renameSync(PRICES_FILE + ".tmp", PRICES_FILE);
+  PRICES = clean;
+  SHARED.applyPrices(PRICES);
+  console.log(`[admin] ${by}: prices saved`);
+  return [200, pricesOverview()];
+}
+// what the Prices page shows: saved values, or today's prices as a starting point
+function pricesOverview() {
+  return {
+    saved: !!PRICES, updatedAt: PRICES?.updatedAt || null, updatedBy: PRICES?.updatedBy || null,
+    fees: PRICES?.fees || { guest: 14, host: 3, keep: 50 },
+    listings: LISTING_IDS.map(id => {
+      const p = SHARED.byId(id), it = PRICES?.items?.[id];
+      return { id, name: itemName(id), airbnb: it?.airbnb ?? p.codePrice, minNights: it?.minNights ?? p.codeMinNights, ranges: it?.ranges || [] };
+    }),
+    cars: SHARED.CARS.map(c => ({ id: c.id, name: itemName(c.id), price: PRICES?.cars?.[c.id] ?? c.codePrice })),
+  };
 }
 
 /* ---------- bookings made on this site ---------- */
@@ -205,6 +268,11 @@ function checkDates(listing, start, end) {
   return null;
 }
 
+function quote(listing, start, end) {
+  const item = SHARED.byId(listing), n = Math.round((Date.parse(end) - Date.parse(start)) / 864e5);
+  return CAR_IDS.includes(listing) ? item.price * n : SHARED.stayPrice(item, n, start).total;
+}
+
 function createRequest(body) {
   const { listing, start, end } = body;
   const bad = checkDates(listing, start, end);
@@ -220,7 +288,7 @@ function createRequest(body) {
     id: crypto.randomUUID(), listing, start, end,
     guests: Math.max(1, Math.min(20, parseInt(body.guests) || 1)),
     name, phone, email, message: clip(body.message, 1000),
-    quotedTotal: Number(body.total) || null,
+    quotedTotal: quote(listing, start, end),
     lang: ["sq", "de", "en"].includes(body.lang) ? body.lang : "en",
     ...(CAR_IDS.includes(listing) ? { pickup: body.pickup === "airport" ? "airport" : "ferizaj" } : {}),
     source: "website", status: "pending", createdAt: new Date().toISOString(),
@@ -290,7 +358,7 @@ function addBlock(body, by) {
 
 function readJson(req, cb) {
   let raw = "";
-  req.on("data", c => { raw += c; if (raw.length > 10000) req.destroy(); });
+  req.on("data", c => { raw += c; if (raw.length > 200000) req.destroy(); });
   req.on("end", () => { let body; try { body = JSON.parse(raw); } catch { body = null; } cb(body); });
 }
 
@@ -376,6 +444,7 @@ function renderPage(lang, p, page = "home") {
   let html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
     .replace(/<!--SEO:START-->[\s\S]*?<!--SEO:END-->/, head)
     .replace(/<html lang="\w+">/, `<html lang="${lang}">`)
+    .replace('<script src="/shared.js"></script>', () => `${PRICES ? `<script>window.PRICES=${JSON.stringify(PRICES).replace(/</g, "\\u003c")}</script>\n` : ""}<script src="/shared.js"></script>`)
     // page text in the right language, so it is readable without JavaScript
     .replace(/(data-i18n="(\w+)"[^>]*>)[^<]*</g, (_, open, key) => `${open}${esc(H.t(key))}<`)
     // maps stay hidden until the real apartment locations are in (MAPS_ON in shared.js)
@@ -430,7 +499,7 @@ function send(res, status, body, type = "application/json; charset=utf-8", heade
 }
 const redirect = (res, status, to, headers = {}) => { res.writeHead(status, { Location: to, ...headers }); res.end(); };
 const HTML = "text/html; charset=utf-8";
-const PAGE_CACHE = { "Cache-Control": "public, max-age=300" };
+const PAGE_CACHE = { "Cache-Control": "public, max-age=60" };
 
 http.createServer((req, res) => {
   const url = new URL(req.url, "http://x");
@@ -492,6 +561,9 @@ http.createServer((req, res) => {
       return readJson(req, body => send(res, ...setStatus(m[1], body?.status, me)));
     if (req.method === "POST" && url.pathname === "/admin/api/blocks")
       return readJson(req, body => body ? send(res, ...addBlock(body, me)) : send(res, 400, { error: "Bad request" }));
+    if (req.method === "GET" && url.pathname === "/admin/api/prices") return send(res, 200, pricesOverview());
+    if (req.method === "POST" && url.pathname === "/admin/api/prices")
+      return readJson(req, body => body ? send(res, ...savePrices(body, me)) : send(res, 400, { error: "Bad request" }));
     if (req.method === "GET" && url.pathname === "/admin/api/telegram-chats")
       return telegramChats().then(r => send(res, r.ok ? 200 : 502, r));
     if (req.method === "POST" && url.pathname === "/admin/api/telegram-test")

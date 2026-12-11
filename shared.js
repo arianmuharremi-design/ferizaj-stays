@@ -585,19 +585,68 @@ for (const l of Object.keys(CAR_T)) Object.assign(T[l], CAR_T[l]);
    AIRBNB_FEE_PCT: roughly what Airbnb adds in fees; used for the "you save about €X" estimate. */
 const LONG_STAY = [ { min: 28, pct: 20, key: "monthly" }, { min: 7, pct: 10, key: "weekly" } ];
 const AIRBNB_FEE_PCT = 20;
-function stayPrice(p, nights) {
-  const sub = p.price * nights;
+
+/* ===== Prices from the host dashboard (Prices page; saved on the server) =====
+   For each apartment the host enters the nightly price set in Airbnb (plus special prices for date ranges).
+   Website price = what the guest pays on Airbnb, minus the part of Airbnb's fees the host gives away:
+     guest pays on Airbnb   = price × (1 + guest fee)
+     Airbnb's fees in total = price × (guest fee + host fee)
+     website price          = guest price − fees × (1 − keep)      keep = share of the fees the host keeps (50%)
+   Without saved prices, the prices written in PROPERTIES / CARS are used as they are. */
+let PRICING = null;
+const isoDay = d => typeof d === "string" ? d.slice(0, 10)
+  : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const addDay = (iso, n) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const airbnbGuest = P => P * (1 + PRICING.fees.guest / 100);
+function webPrice(P) {
+  if (!PRICING) return P;
+  const f = PRICING.fees, fees = P * (f.guest + f.host) / 100;
+  return Math.round(airbnbGuest(P) - fees * (1 - f.keep / 100));
+}
+// how much cheaper than Airbnb the website is, in % (for the "cheaper than Airbnb" lines)
+const savePct = () => PRICING ? Math.round((1 - webPrice(100) / airbnbGuest(100)) * 100) : AIRBNB_FEE_PCT;
+function applyPrices(cfg) {
+  PRICING = cfg && cfg.fees ? cfg : null;
+  for (const p of PROPERTIES) {
+    if (p.codePrice === undefined) { p.codePrice = p.price; p.codeMinNights = p.minNights || 1; }
+    const it = (cfg && cfg.items && cfg.items[p.id]) || {};
+    p.airbnbPrice = PRICING ? (it.airbnb || p.codePrice) : null;
+    p.price = PRICING ? webPrice(p.airbnbPrice) : p.codePrice;
+    p.minNights = it.minNights || p.codeMinNights;
+    p.ranges = PRICING ? (it.ranges || []).map(r => ({ from: r.from, to: r.to, airbnb: r.price, price: webPrice(r.price) })) : [];
+  }
+  for (const c of CARS) {
+    if (c.codePrice === undefined) c.codePrice = c.price;
+    c.price = (cfg && cfg.cars && cfg.cars[c.id]) || c.codePrice;
+  }
+}
+// website and Airbnb price for one night (special date prices win; the last matching one counts)
+function nightPrices(p, iso) {
+  const r = (p.ranges || []).filter(r => r.from <= iso && iso <= r.to).pop();
+  return r ? { price: r.price, airbnb: r.airbnb } : { price: p.price, airbnb: p.airbnbPrice };
+}
+
+// price of a stay; start (Date or "YYYY-MM-DD") makes it use the prices of those exact nights
+function stayPrice(p, nights, start) {
+  const per = Array.from({ length: nights }, (_, i) => start ? nightPrices(p, addDay(isoDay(start), i)) : { price: p.price, airbnb: p.airbnbPrice });
+  const sub = per.reduce((n, x) => n + x.price, 0);
   const d = LONG_STAY.find(x => nights >= x.min);
   const disc = d ? Math.round(sub * d.pct / 100) : 0;
   const total = sub - disc + CLEANING_FEE;
-  return { sub, disc, pct: d ? d.pct : 0, key: d ? d.key : null, total, saving: Math.round(total * AIRBNB_FEE_PCT / 100) };
+  const prices = per.map(x => x.price);
+  // saving: what the same nights cost a guest on Airbnb (same long-stay discount assumed) minus our price
+  const saving = PRICING
+    ? Math.max(0, Math.round(per.reduce((n, x) => n + airbnbGuest(x.airbnb), 0) * (1 - (d ? d.pct : 0) / 100) - (sub - disc)))
+    : Math.round(total * AIRBNB_FEE_PCT / 100);
+  return { sub, disc, pct: d ? d.pct : 0, key: d ? d.key : null, total, saving,
+    min: Math.min(...prices), max: Math.max(...prices) };
 }
 
 const FEAT_T = {
   en: { sArrive:"Arrival", sLeave:"Departure", sBtn:"Search", sClear:"Clear search", sErrDates:"Please choose your arrival and departure dates.",
         sFree:(n, all, d) => `${n} of ${all} apartments free · ${d}`, sNone:"No apartment is free for these dates — message us on WhatsApp, we often find a solution.",
         avOk:"Available", avNo:"Booked for these dates", avTooMany:n => `Max. ${n} guests`, stayTotal:(tot, n) => `€${tot} total for ${n}`,
-        directBadge:"No booking fees", cardSave:"Up to 20% cheaper than on Airbnb", directLine:"Book direct: no platform fees — Airbnb adds up to ~20%.",
+        directBadge:"No booking fees", cardSave:x => `${PRICING ? "About" : "Up to"} ${x}% cheaper than on Airbnb`, directLine:x => `Book direct: no booking fees — about ${x}% less than on Airbnb.`,
         saveVs:x => `You save about €${x} compared with Airbnb`, weekly:p => `Weekly discount (−${p}%)`, monthly:p => `Monthly discount (−${p}%)`,
         longHint:"−10% from 7 nights · −20% from 28 nights. Longer stay or a big family?", askWa:"Ask us on WhatsApp",
         addCar:"Add a car for your stay", pkgCar:"Car", pkgFull:"booked", carLine:(name, n) => `${name} · ${n}`, totalWithCar:"Total incl. car",
@@ -605,7 +654,7 @@ const FEAT_T = {
   sq: { sArrive:"Mbërritja", sLeave:"Largimi", sBtn:"Kërko", sClear:"Pastro kërkimin", sErrDates:"Ju lutemi zgjidhni datat e mbërritjes dhe të largimit.",
         sFree:(n, all, d) => `${n} nga ${all} apartamente të lira · ${d}`, sNone:"Asnjë apartament nuk është i lirë për këto data – na shkruani në WhatsApp, shpesh gjejmë zgjidhje.",
         avOk:"I lirë", avNo:"I zënë për këto data", avTooMany:n => `Maks. ${n} mysafirë`, stayTotal:(tot, n) => `€${tot} gjithsej për ${n}`,
-        directBadge:"Pa tarifa rezervimi", cardSave:"Deri në 20% më lirë se në Airbnb", directLine:"Rezervim direkt: pa tarifa platforme – Airbnb shton deri në ~20%.",
+        directBadge:"Pa tarifa rezervimi", cardSave:x => `${PRICING ? "Rreth" : "Deri në"} ${x}% më lirë se në Airbnb`, directLine:x => `Rezervim direkt: pa tarifa rezervimi – rreth ${x}% më lirë se në Airbnb.`,
         saveVs:x => `Kurseni rreth €${x} krahasuar me Airbnb`, weekly:p => `Zbritje javore (−${p}%)`, monthly:p => `Zbritje mujore (−${p}%)`,
         longHint:"−10% nga 7 netë · −20% nga 28 netë. Qëndrim më i gjatë apo familje e madhe?", askWa:"Na pyetni në WhatsApp",
         addCar:"Shtoni një makinë për qëndrimin", pkgCar:"Makina", pkgFull:"e zënë", carLine:(name, n) => `${name} · ${n}`, totalWithCar:"Gjithsej me makinë",
@@ -613,7 +662,7 @@ const FEAT_T = {
   de: { sArrive:"Anreise", sLeave:"Abreise", sBtn:"Suchen", sClear:"Suche zurücksetzen", sErrDates:"Bitte wählen Sie An- und Abreisedatum.",
         sFree:(n, all, d) => `${n} von ${all} Wohnungen frei · ${d}`, sNone:"Für diese Daten ist keine Wohnung frei – schreiben Sie uns auf WhatsApp, oft finden wir eine Lösung.",
         avOk:"Frei", avNo:"Für diese Daten belegt", avTooMany:n => `Max. ${n} Gäste`, stayTotal:(tot, n) => `€${tot} gesamt für ${n}`,
-        directBadge:"Keine Buchungsgebühren", cardSave:"Bis zu 20 % günstiger als bei Airbnb", directLine:"Direkt buchen: keine Plattformgebühren – Airbnb schlägt bis zu ~20 % auf.",
+        directBadge:"Keine Buchungsgebühren", cardSave:x => `${PRICING ? "Etwa" : "Bis zu"} ${x} % günstiger als bei Airbnb`, directLine:x => `Direkt buchen: keine Buchungsgebühren – etwa ${x} % günstiger als bei Airbnb.`,
         saveVs:x => `Sie sparen ca. €${x} gegenüber Airbnb`, weekly:p => `Wochenrabatt (−${p} %)`, monthly:p => `Monatsrabatt (−${p} %)`,
         longHint:"−10 % ab 7 Nächten · −20 % ab 28 Nächten. Längerer Aufenthalt oder große Familie?", askWa:"Auf WhatsApp fragen",
         addCar:"Mietwagen für Ihren Aufenthalt dazubuchen", pkgCar:"Auto", pkgFull:"belegt", carLine:(name, n) => `${name} · ${n}`, totalWithCar:"Gesamt inkl. Auto",
@@ -680,7 +729,7 @@ function make(lang) {
         <h3>${esc(p.name)} <span>${esc(tr(p.subtitle))}</span></h3>
         ${p.building ? `<div class="btag">${T[lang].tag(p.building.floor, p.building.parking === "garage")}</div>` : ""}
         <div class="row">
-          <span class="price"><b>€${p.price}</b> ${t("perNight")} · ★ ${num(p.rating)} (${p.reviews})<em class="savetag">${t("cardSave")}</em></span>
+          <span class="price"><b>€${p.price}</b> ${t("perNight")} · ★ ${num(p.rating)} (${p.reviews})<em class="savetag">${T[lang].cardSave(savePct())}</em></span>
           <span class="more"><i></i>${t("viewApt")}</span>
         </div>
       </div>
@@ -726,7 +775,7 @@ function make(lang) {
 
       <aside class="book">
         <div class="p">€${p.price} <small>${t("perNight")}</small></div>
-        <div class="direct">✓ ${t("directLine")}</div>
+        <div class="direct">✓ ${T[lang].directLine(savePct())}</div>
         <div class="dates">
           <button id="inBtn"><label>${t("checkin")}</label><span id="inTxt">${t("addDate")}</span></button>
           <button id="outBtn"><label>${t("checkout")}</label><span id="outTxt">${t("addDate")}</span></button>
@@ -846,8 +895,8 @@ function make(lang) {
   return { lang, t, tr, room, photoAlt, faqHTML, tourHTML, num, pl, title, facts, url, cardHTML, detailHTML, guideHTML, carName, carTitle, plDays, carCardHTML, carDetailHTML };
 }
 
-const SHARED = { FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
+const SHARED = { applyPrices, nightPrices, savePct, webPrice, FAQ, ROOM_T, stayPrice, LONG_STAY, AIRBNB_FEE_PCT, CARS, CAR_FEATURES, ITEMS, GUIDE, DEPOSIT_PCT, MAPS_ON, small, HOST_WHATSAPP, CLEANING_FEE, A, PROPERTIES, T, LANGS, LOCALE, SQ_MONTHS, SQ_MON_SHORT, SQ_DOWS, esc, bySlug, byId, make };
 if (typeof module !== "undefined" && module.exports) module.exports = SHARED;
-else root.SHARED = SHARED;
+else { root.SHARED = SHARED; if (root.PRICES) applyPrices(root.PRICES); }
 
 })(typeof window !== "undefined" ? window : globalThis);
